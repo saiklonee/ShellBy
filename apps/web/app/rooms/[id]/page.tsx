@@ -1,9 +1,13 @@
 import { db } from "@shellby/db/client";
 import { eq } from "@shellby/db/orm";
 import { questions, rooms } from "@shellby/db/schema";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { Notice } from "../../../components/notice.tsx";
 import { RoomLoader } from "../../../components/room/room-loader.tsx";
 import { getAccess } from "../../../lib/access.ts";
+
+export const metadata: Metadata = { title: "Interview room" };
 
 export default async function RoomPage({ params }: { params: Promise<{ id: string }> }) {
   const access = await getAccess((await params).id);
@@ -16,8 +20,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     : [];
   if (!access || !found) {
     return (
-      <main className="mx-auto max-w-md px-6 py-24">
-        <h1 className="mb-4 text-2xl font-semibold">You can&apos;t open this room</h1>
+      <Notice title="You can't open this room">
         <p className="mb-6 text-muted">
           It may have been deleted, or your access has ended. If you&apos;re a candidate, ask your interviewer for a new
           link. If you&apos;re the interviewer, sign in first.
@@ -25,7 +28,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
         <Link className="button" href="/">
           Go to the start page
         </Link>
-      </main>
+      </Notice>
     );
   }
   return (

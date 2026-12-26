@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Logo } from "../../../components/logo.tsx";
+import { Notice } from "../../../components/notice.tsx";
 import { getAccess } from "../../../lib/access.ts";
 import { findInvite } from "../../../lib/rooms.ts";
 import { JoinForm } from "./join-form.tsx";
+
+export const metadata: Metadata = { title: "Join your interview", robots: "noindex" };
 
 export default async function Join({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -13,10 +18,20 @@ export default async function Join({ params }: { params: Promise<{ token: string
   else if (room.status === "ended") problem = "This interview has ended.";
   else if (room.candidateSessionHash) problem = "This interview already has a candidate.";
 
+  if (problem) {
+    return (
+      <Notice title="You can't join with this link">
+        <p className="text-muted">{problem}</p>
+      </Notice>
+    );
+  }
   return (
-    <main className="mx-auto max-w-md px-6 py-24">
-      <h1 className="mb-6 text-2xl font-semibold">Join your interview</h1>
-      {problem ? <p className="card">{problem}</p> : <JoinForm token={token} />}
-    </main>
+    <div className="flex min-h-dvh flex-col px-6 py-6">
+      <Logo />
+      <main className="m-auto w-full max-w-md py-12">
+        <h1 className="mb-6 text-3xl">Join your interview</h1>
+        <JoinForm token={token} />
+      </main>
+    </div>
   );
 }

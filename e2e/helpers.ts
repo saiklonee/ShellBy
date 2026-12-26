@@ -5,7 +5,7 @@ import { db } from "@shellby/db/client";
 import { env, WEB_URL } from "./env.ts";
 
 /** Signs in without GitHub: adds the session a real sign-in would, and signs its cookie. */
-async function signIn(browser: Browser) {
+export async function signIn(browser: Browser) {
   const id = randomUUID();
   const token = randomUUID();
   await db.insert(user).values({ id, name: "Asha", email: `${id}@example.com` });

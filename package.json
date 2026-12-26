@@ -20,6 +20,7 @@
     "dev": "pnpm -r --parallel --if-present dev"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@shellby/core": "workspace:*",

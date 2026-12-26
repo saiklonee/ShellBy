@@ -495,10 +495,10 @@ export function toRunView(run: Run, tests: QuestionTest[], role: Access["role"])
 
 **Produces:** `Peek({ mood, size, onDark }: { mood: "idle" | "running" | "passed" | "stopped"; size: number; onDark?: boolean })`.
 
-- [ ] **Step 1:** Add the tokens and Peek from Part 1. Test that each mood renders its exact eyes, and that animation is off under reduced motion. Map every limit status to `stopped`. Map `failed` and both error statuses to `idle`.
-- [ ] **Step 2:** Build the landing page: name, the line "Live coding interviews that can run any code safely.", one button, and one real screenshot of the room. No invented customers, reviews or numbers.
-- [ ] **Step 3:** Finish loading, empty, error, offline and ended states on every page.
-- [ ] **Step 4:** Take screenshots at 1440, 900 and 390 px wide, look at them, and fix anything cut off or misaligned. Run an axe accessibility check in Playwright. Expected: no serious issues. Commit.
+- [x] **Step 1:** Add the tokens and Peek from Part 1. Test that each mood renders its exact eyes, and that animation is off under reduced motion. Map every limit status to `stopped`. Map `failed` and both error statuses to `idle`.
+- [x] **Step 2:** Build the landing page: name, the line "Live coding interviews that can run any code safely.", one button, and one real screenshot of the room. No invented customers, reviews or numbers.
+- [x] **Step 3:** Finish loading, empty, error, offline and ended states on every page.
+- [x] **Step 4:** Take screenshots at 1440, 900 and 390 px wide, look at them, and fix anything cut off or misaligned. Run an axe accessibility check in Playwright. Expected: no serious issues. Commit.
 
 ### Task 12: Measurements, checks and README
 

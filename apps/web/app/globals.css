@@ -10,11 +10,36 @@
   --color-pass: #1f7a4d;
   --color-fail: #b3372f;
   --radius-card: 8px;
+  --breakpoint-wide: 900px;
+}
+
+@theme inline {
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* The editor area. Everything inside picks up the dark colours. */
+.dark-area {
+  --color-bg: #191731;
+  --color-surface: #211f3d;
+  --color-ink: #f5f3ee;
+  --color-muted: #b5b1cc;
+  --color-line: #34315a;
+  --color-accent: #a79fff;
+  --color-pass: #6fd3a0;
+  --color-fail: #ff9a8f;
+  color-scheme: dark;
+  background: var(--color-bg);
+  color: var(--color-ink);
 }
 
 @layer base {
   body {
-    @apply bg-bg text-ink;
+    @apply bg-bg text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-semibold tracking-tight text-balance;
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -24,15 +49,39 @@
 
 @layer components {
   .button {
-    @apply inline-flex cursor-pointer items-center rounded-card border border-line bg-surface px-4 py-2 font-medium disabled:cursor-default disabled:opacity-50;
+    @apply inline-flex cursor-pointer items-center justify-center rounded-card border border-line bg-surface px-4 py-2 font-medium whitespace-nowrap transition-colors hover:border-muted disabled:cursor-default disabled:opacity-50;
   }
   .button-main {
-    @apply border-ink bg-ink text-bg;
+    @apply border-ink bg-ink text-bg hover:bg-ink/85;
+  }
+  .button-small {
+    @apply px-3 py-1.5 text-sm;
   }
   .card {
     @apply rounded-card border border-line bg-surface p-5;
   }
   .field {
     @apply w-full rounded-card border border-line bg-surface px-3 py-2;
+  }
+  .tab {
+    @apply cursor-pointer border-b-2 border-transparent px-1 py-2 text-muted hover:text-ink aria-pressed:border-accent aria-pressed:text-ink;
+  }
+  .link {
+    @apply text-muted underline decoration-line underline-offset-4 hover:text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .peek-look {
+    animation: peek-look 1.6s ease-in-out infinite;
+  }
+}
+@keyframes peek-look {
+  0%,
+  100% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(8px);
   }
 }

@@ -3,6 +3,8 @@ import { desc, eq } from "@shellby/db/orm";
 import { questions, rooms } from "@shellby/db/schema";
 import Link from "next/link";
 import { SignIn, SignOut } from "../components/auth-buttons.tsx";
+import { Logo } from "../components/logo.tsx";
+import { Peek } from "../components/peek.tsx";
 import { RoomActions } from "../components/room-actions.tsx";
 import { getUser } from "../lib/access.ts";
 
@@ -12,10 +14,20 @@ export default async function Home() {
   const user = await getUser();
   if (!user) {
     return (
-      <main className="mx-auto max-w-2xl px-6 py-24">
-        <h1 className="text-4xl font-semibold">Shellby</h1>
-        <p className="mt-4 mb-8 text-lg text-muted">Live coding interviews that can run any code safely.</p>
+      <main className="mx-auto max-w-6xl px-6 pt-16 pb-24 wide:pt-24">
+        <Peek mood="idle" size={72} />
+        <h1 className="mt-6 text-5xl wide:text-6xl">Shellby</h1>
+        <p className="mt-4 mb-8 max-w-xl text-xl text-balance text-muted">
+          Live coding interviews that can run any code safely.
+        </p>
         <SignIn />
+        <img
+          src="/room.png"
+          width={1440}
+          height={900}
+          alt="An interview room: the question on the left, the shared code on the right, and the test results below it."
+          className="mt-16 h-auto w-full rounded-card border border-line"
+        />
       </main>
     );
   }
@@ -33,19 +45,28 @@ export default async function Home() {
     .orderBy(desc(rooms.createdAt));
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <header className="mb-8 flex flex-wrap items-center gap-3">
-        <h1 className="grow text-2xl font-semibold">Your interviews</h1>
+    <div className="mx-auto max-w-3xl px-6 py-6">
+      <header className="mb-14 flex items-center justify-between">
+        <Logo />
+        <SignOut />
+      </header>
+      <main>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl">Your interviews</h1>
         <Link className="button button-main" href="/rooms/new">
           New room
         </Link>
-        <SignOut />
-      </header>
-      {list.length === 0 && <p className="text-muted">No interviews yet. Create a room to get a link for your candidate.</p>}
+      </div>
+      {list.length === 0 && (
+        <div className="card flex flex-col items-center gap-4 py-14 text-center text-muted">
+          <Peek mood="idle" size={56} />
+          <p>No interviews yet. Create a room to get a link for your candidate.</p>
+        </div>
+      )}
       <ul className="grid gap-3">
         {list.map((room) => (
           <li key={room.id} className="card">
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-lg">
               <Link className="underline-offset-4 hover:underline" href={`/rooms/${room.id}`}>
                 {room.title}
               </Link>
@@ -59,6 +80,7 @@ export default async function Home() {
           </li>
         ))}
       </ul>
-    </main>
+      </main>
+    </div>
   );
 }

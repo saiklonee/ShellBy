@@ -1,7 +1,9 @@
 import type { Json, RunStatus } from "@shellby/core/types";
+import { useState } from "react";
 import type { RunView, TestView } from "../../lib/run-view.ts";
+import { moodOf, Peek } from "../peek.tsx";
 
-const MESSAGES: Record<RunStatus, string> = {
+export const RUN_MESSAGES: Record<RunStatus, string> = {
   queued: "Waiting for a free runner",
   running: "Running your code",
   passed: "All tests passed",
@@ -13,63 +15,80 @@ const MESSAGES: Record<RunStatus, string> = {
   internal_error: "Shellby had a problem. Your code is safe, so try again.",
 };
 const OUTCOMES: Record<TestView["outcome"], string> = {
-  passed: "Passed",
-  failed: "Failed",
+  passed: "Pass",
+  failed: "Fail",
   error: "Error",
   timed_out: "Ran out of time",
   not_run: "Not run",
 };
 
-export function Results({ run, error }: { run: RunView | null; error?: string }) {
-  const waiting = run?.status === "queued" || run?.status === "running";
-  const color = !run || waiting ? "" : run.status === "passed" ? "text-pass" : "text-fail";
+export function Results({ run, error, className }: { run: RunView | null; error?: string; className: string }) {
+  const [tab, setTab] = useState<"Tests" | "Output">("Tests");
   return (
-    <section aria-label="Results" className="h-2/5 overflow-auto border-t border-line bg-surface p-4">
-      {error && (
-        <p role="alert" className="mb-2 text-fail">
-          {error}
-        </p>
-      )}
-      <p role="status" className={`font-medium ${color}`}>
-        {run ? MESSAGES[run.status] : "Run the tests to see results here."}
-      </p>
-      {run && run.tests.length > 0 && (
-        <ul className="mt-3 grid gap-2">
-          {run.tests.map((test, index) => (
-            <Test key={index} test={test} number={index + 1} />
-          ))}
-        </ul>
-      )}
-      {run?.output && (
-        <>
-          <h2 className="mt-4 font-medium">Printed output</h2>
-          <pre className="mt-1 font-mono text-sm wrap-anywhere whitespace-pre-wrap">{run.output}</pre>
-        </>
-      )}
+    <section aria-label="Results" className={`flex min-h-0 min-w-0 flex-col ${className}`}>
+      <div className="flex flex-wrap items-center gap-x-6 border-b border-line px-4">
+        {(["Tests", "Output"] as const).map((name) => (
+          <button key={name} className="tab" aria-pressed={tab === name} onClick={() => setTab(name)}>
+            {name}
+          </button>
+        ))}
+        <div className="ml-auto flex items-center gap-2 py-2">
+          <p role="status">{run ? RUN_MESSAGES[run.status] : "Not run yet"}</p>
+          <Peek mood={run ? moodOf(run.status) : "idle"} size={26} onDark />
+        </div>
+      </div>
+      <div tabIndex={0} role="group" aria-label={tab} className="min-h-0 grow overflow-auto px-4 py-3">
+        {error && (
+          <p role="alert" className="mb-2 text-fail">
+            {error}
+          </p>
+        )}
+        {tab === "Tests" ? <Tests run={run} /> : <Output run={run} />}
+      </div>
     </section>
   );
 }
 
-function Test({ test, number }: { test: TestView; number: number }) {
+function Tests({ run }: { run: RunView | null }) {
+  if (!run) return <p className="text-muted">Run the tests to see results here.</p>;
+  let hidden = 0;
+  let visible = 0;
+  return (
+    <ul className="divide-y divide-line">
+      {run.tests.map((test, index) => (
+        <Test key={index} test={test} name={test.hidden ? `Hidden test ${++hidden}` : `Test ${++visible}`} />
+      ))}
+    </ul>
+  );
+}
+
+function Output({ run }: { run: RunView | null }) {
+  if (!run?.output) return <p className="text-muted">Anything your code prints appears here.</p>;
+  return <pre className="font-mono text-sm wrap-anywhere whitespace-pre-wrap">{run.output}</pre>;
+}
+
+function Test({ test, name }: { test: TestView; name: string }) {
   const details = [
     ["Input", test.input?.map(show).join(", ")],
     ["Expected", show(test.expected)],
-    ["Your code returned", show(test.actual)],
+    ["Returned", show(test.actual)],
     ["Error", test.error],
   ].filter((detail): detail is [string, string] => detail[1] !== undefined);
   return (
-    <li className="rounded-card border border-line p-3">
-      <p>
-        {test.hidden ? "Hidden test" : "Test"} {number}:{" "}
-        <span className={test.outcome === "passed" ? "text-pass" : "text-fail"}>{OUTCOMES[test.outcome]}</span>
-        {test.durationMs !== undefined && <span className="text-muted"> in {Math.round(test.durationMs)} ms</span>}
+    <li className="py-2.5">
+      <p className="flex flex-wrap gap-x-4">
+        <span className={`min-w-10 font-medium ${test.outcome === "passed" ? "text-pass" : "text-fail"}`}>
+          {OUTCOMES[test.outcome]}
+        </span>
+        <span>{name}</span>
+        {test.durationMs !== undefined && <span className="text-muted">{Math.round(test.durationMs)} ms</span>}
       </p>
       {test.outcome !== "passed" && details.length > 0 && (
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 font-mono text-sm">
+        <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm">
           {details.map(([label, value]) => (
             <div key={label} className="contents">
-              <dt className="font-sans text-muted">{label}</dt>
-              <dd className="max-h-32 overflow-auto wrap-anywhere whitespace-pre-wrap">{value}</dd>
+              <dt className="text-muted">{label}</dt>
+              <dd className="max-h-32 overflow-auto font-mono wrap-anywhere whitespace-pre-wrap">{value}</dd>
             </div>
           ))}
         </dl>

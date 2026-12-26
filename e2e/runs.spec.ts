@@ -15,16 +15,19 @@ test("both people see a correct, a wrong and an endless answer", async ({ browse
     await replaceCode(candidate, code);
     await candidate.getByRole("button", { name: "Run tests" }).click();
     for (const page of [interviewer, candidate]) {
-      await expect(page.getByLabel("Results").getByRole("status")).toHaveText(message, { timeout: 20_000 });
+      await expect(page.getByLabel("Results", { exact: true }).getByRole("status")).toHaveText(message, { timeout: 20_000 });
     }
   };
   await run(CORRECT, "All tests passed");
 
   await run(`function twoSum(numbers) { console.log("<b>printed</b>"); return [7, 7]; }`, "Some tests failed");
-  await expect(candidate.getByLabel("Results")).toContainText("<b>printed</b>"); // text, not HTML
+  await candidate.getByRole("button", { name: "Output" }).click();
+  await expect(candidate.getByLabel("Results", { exact: true })).toContainText("<b>printed</b>"); // text, not HTML
+  await candidate.getByRole("button", { name: "Tests", exact: true }).click();
   // The interviewer sees what the hidden tests were. The candidate sees only that they failed.
-  await expect(interviewer.getByRole("listitem").filter({ hasText: "Hidden test 3" })).toContainText("[6,6], 12");
-  await expect(candidate.getByRole("listitem").filter({ hasText: "Hidden test 3" })).toHaveText("Hidden test 3: Failed");
+  const hidden = { hasText: "Hidden test 1" };
+  await expect(interviewer.getByRole("listitem").filter(hidden)).toContainText("[6,6], 12");
+  await expect(candidate.getByRole("listitem").filter(hidden)).toHaveText("FailHidden test 1");
 
   await run("function twoSum() { while (true) {} }", "Stopped after 5 seconds. Check for an endless loop.");
 });

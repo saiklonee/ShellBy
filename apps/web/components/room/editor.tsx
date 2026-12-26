@@ -15,6 +15,32 @@ window.MonacoEnvironment = {
   getWorker: () => new Worker(new URL("monaco-editor/editor/editor.worker.js", import.meta.url), { type: "module" }),
 };
 
+monaco.editor.defineTheme("shellby", {
+  base: "vs-dark",
+  inherit: true,
+  rules: [
+    { token: "", foreground: "F5F3EE", background: "191731" },
+    { token: "comment", foreground: "9691B5" },
+    { token: "keyword", foreground: "A79FFF" },
+    { token: "string", foreground: "6FD3A0" },
+    { token: "number", foreground: "FFC58F" },
+  ],
+  colors: {
+    "editor.background": "#191731",
+    "editor.foreground": "#F5F3EE",
+    "editor.lineHighlightBackground": "#211F3D",
+    "editor.lineHighlightBorder": "#211F3D",
+    "editor.selectionBackground": "#4B3FD199",
+    "editorCursor.foreground": "#F5F3EE",
+    "editorLineNumber.foreground": "#8983A8",
+    "editorLineNumber.activeForeground": "#F5F3EE",
+    "editorIndentGuide.background1": "#34315A",
+    "editorOverviewRuler.border": "#191731",
+    "editorWidget.background": "#211F3D",
+    "editorWidget.border": "#34315A",
+  },
+});
+
 export function Editor(props: { provider: HocuspocusProvider; language: Language; readOnly: boolean; people: Person[] }) {
   const { provider, language, readOnly, people } = props;
   const element = useRef<HTMLDivElement>(null);
@@ -27,10 +53,14 @@ export function Editor(props: { provider: HocuspocusProvider; language: Language
       fontSize: 14,
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
-      theme: "vs-dark",
+      theme: "shellby",
+      fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--font-jetbrains-mono"),
+      lineHeight: 1.6,
+      padding: { top: 20, bottom: 12 }, // room for the name above a cursor on the first line
       ariaLabel: "Shared code editor",
     });
     setEditor(created);
+    void document.fonts.ready.then(() => monaco.editor.remeasureFonts());
     return () => created.dispose();
   }, []);
 
@@ -75,6 +105,6 @@ function cursorStyle({ id, name, role }: Person) {
     .yRemoteSelectionHead-${id} { position: absolute; border-left: 2px solid ${color}; height: 100%; }
     .yRemoteSelectionHead-${id}::after {
       content: "${safeName}"; position: absolute; left: -2px; top: -1.2em; padding: 0 4px;
-      background: ${color}; color: #191731; font: 11px/1.3 sans-serif; white-space: nowrap; border-radius: 3px;
+      background: ${color}; color: #191731; font: 500 11px/1.3 var(--font-instrument-sans), sans-serif; white-space: nowrap; border-radius: 3px;
     }`;
 }
