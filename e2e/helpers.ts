@@ -87,8 +87,9 @@ async function breakableNetwork(page: Page) {
 export async function checkDesign(page: Page, name: string) {
   for (const width of [1440, 900, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, `${name} at ${width} is too wide`).toBeLessThanOrEqual(0);
+    // Polls, because the code editor takes one frame to follow a new window size.
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    await expect.poll(overflow, `${name} at ${width} is too wide`).toBeLessThanOrEqual(0);
     const { violations } = await new AxeBuilder({ page }).analyze();
     const serious = violations.filter(({ impact }) => impact === "serious" || impact === "critical");
     expect(serious.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`), `${name} at ${width}`).toEqual([]);
