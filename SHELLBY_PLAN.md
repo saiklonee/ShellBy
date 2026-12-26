@@ -432,9 +432,9 @@ export function deleteRoom(input: { roomId: string; interviewerId: string }): Pr
 
 **Rules:** `web` signs a token valid for 60 seconds containing room, role and name. The browser requests a new one before each reconnect. The sync server checks it and that it matches the document. Only the sync server adds starter code, and only when the saved document is empty. Save the document 2 seconds after the last change, at most 10 seconds apart, and on shutdown. Reject messages over 1 MB. Load Monaco only in the browser. Show "Reconnecting. Your changes are kept on this page." when offline.
 
-- [ ] **Step 1:** Write failing tests with two clients: edits appear on both; edits made on both sides while one is disconnected match after reconnecting; a server restart keeps the code; reconnecting 5 times leaves one copy of the starter code; a token for another room is refused; an expired token is refused.
-- [ ] **Step 2:** Implement the server, editor, language picker, names and cursors.
-- [ ] **Step 3:** Add a Playwright test with two browser windows typing at once and one refreshing. Expected: both show the same code. Commit.
+- [x] **Step 1:** Write failing tests with two clients: edits appear on both; edits made on both sides while one is disconnected match after reconnecting; a server restart keeps the code; reconnecting 5 times leaves one copy of the starter code; a token for another room is refused; an expired token is refused.
+- [x] **Step 2:** Implement the server, editor, language picker, names and cursors.
+- [x] **Step 3:** Add a Playwright test with two browser windows typing at once and one refreshing. Expected: both show the same code. Commit.
 
 ### Task 9: Run button and live results
 

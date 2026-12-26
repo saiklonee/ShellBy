@@ -1,0 +1,13 @@
+/** The browser tests use their own database, Redis number and ports. */
+export const WEB_URL = "http://localhost:3100";
+export const env = {
+  DATABASE_URL: "postgres://shellby:shellby@localhost:5432/shellby_e2e_test",
+  REDIS_URL: "redis://localhost:6379/3",
+  BETTER_AUTH_URL: WEB_URL,
+  BETTER_AUTH_SECRET: "only-for-browser-tests-on-this-computer",
+  SYNC_SECRET: "only-for-browser-tests",
+  SYNC_PORT: "4100",
+  SYNC_URL: "ws://localhost:4100",
+  WORKER_ID: "e2e",
+  WORKER_CONCURRENCY: "2",
+};

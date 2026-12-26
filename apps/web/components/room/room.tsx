@@ -1,0 +1,88 @@
+"use client";
+
+import type { Language } from "@shellby/core/types";
+import { useCallback, useEffect, useState } from "react";
+import { Editor } from "./editor.tsx";
+import { useRoom } from "./use-room.ts";
+
+export type RoomProps = {
+  roomId: string;
+  role: "interviewer" | "candidate";
+  name: string;
+  title: string;
+  prompt: string;
+  ended: boolean;
+  startedAt: number | null;
+  endedAt: number | null;
+  syncUrl: string;
+};
+
+export function Room(props: RoomProps) {
+  const onMessage = useCallback(() => {}, []);
+  const { provider, synced, online, language, people } = useRoom({ ...props, onMessage });
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-surface px-4 py-2">
+        <span className="font-semibold">Shellby</span>
+        <h1 className="font-medium">{props.title}</h1>
+        <Timer startedAt={props.startedAt} endedAt={props.endedAt} />
+        <p className="grow text-right text-muted" aria-label="People in the room">
+          {people.map((person) => person.name).join(", ")}
+        </p>
+      </header>
+      {!online && (
+        <p role="status" className="bg-ink px-4 py-2 text-bg">
+          Reconnecting. Your changes are kept on this page.
+        </p>
+      )}
+      <div className="grid min-h-0 grow grid-cols-[minmax(240px,1fr)_2fr]">
+        <section aria-label="Question" className="overflow-auto border-r border-line p-5 whitespace-pre-wrap">
+          {props.prompt}
+        </section>
+        <section aria-label="Code" className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex items-center gap-3 border-b border-line bg-surface px-3 py-2">
+            <select
+              aria-label="Language"
+              className="rounded-card border border-line bg-surface px-2 py-1.5"
+              value={language}
+              disabled={!synced || props.ended}
+              onChange={(event) => provider?.document.getMap("meta").set("language", event.target.value as Language)}
+            >
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+            </select>
+          </div>
+          <div className="min-h-0 grow">
+            {provider && synced ? (
+              <Editor
+                provider={provider}
+                language={language}
+                readOnly={props.ended}
+                people={people.filter((person) => person.id !== provider.document.clientID)}
+              />
+            ) : (
+              <p className="p-5 text-muted">Loading the code</p>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Timer({ startedAt, endedAt }: { startedAt: number | null; endedAt: number | null }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  }, []);
+  if (!startedAt) return <span className="text-muted">Not started</span>;
+  const seconds = Math.max(0, Math.floor(((endedAt ?? now) - startedAt) / 1000));
+  const parts = [seconds / 3600, (seconds / 60) % 60, seconds % 60];
+  return (
+    <span className="font-mono text-muted" role="timer" aria-label="Interview time">
+      {parts.map((part) => String(Math.floor(part)).padStart(2, "0")).join(":")}
+    </span>
+  );
+}

@@ -8,19 +8,22 @@
   },
   "scripts": {
     "test": "vitest run",
+    "test:e2e": "node e2e/prepare.ts && pnpm --filter web build && playwright test -c e2e",
     "images": "docker build -q -t shellby-javascript:dev apps/worker/images/javascript && docker build -q -t shellby-python:dev apps/worker/images/python",
     "db:migrate": "pnpm --filter @shellby/db migrate",
     "db:seed": "pnpm --filter @shellby/db seed",
     "runner:demo": "node apps/worker/src/cli.ts",
     "bench:burst": "node scripts/burst.ts",
     "bench:crash": "node scripts/crash.ts",
-    "typecheck": "pnpm -r typecheck && tsc -p scripts",
+    "typecheck": "pnpm -r typecheck && tsc -p scripts && tsc -p e2e",
     "lint": "eslint .",
     "dev": "pnpm -r --parallel --if-present dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@shellby/core": "workspace:*",
+    "@shellby/db": "workspace:*",
     "@types/node": "^24.19.5",
     "bullmq": "^6.9.1",
     "eslint": "^10.17.0",
