@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
+
+// All programs share the .env at the top of the project. Values that are already set win.
+if (existsSync("../../.env")) process.loadEnvFile("../../.env");
 
 export default {
   transpilePackages: ["@shellby/core", "@shellby/db"],

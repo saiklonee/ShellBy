@@ -1,6 +1,7 @@
 "use client";
 
 import type { Language } from "@shellby/core/types";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { endRoomAction } from "../../app/actions.ts";
 import { Editor } from "./editor.tsx";
@@ -23,6 +24,13 @@ export type RoomProps = {
 export function Room(props: RoomProps) {
   const { run, busy, error, start, onMessage } = useRun(props.roomId);
   const { provider, synced, online, language, people } = useRoom({ ...props, onMessage });
+
+  // An interviewer can open the room first. The candidate joining starts the clock on the server.
+  const router = useRouter();
+  const missedStart = !props.startedAt && people.some((person) => person.role === "candidate");
+  useEffect(() => {
+    if (missedStart) router.refresh();
+  }, [missedStart, router]);
 
   return (
     <div className="flex h-dvh flex-col">

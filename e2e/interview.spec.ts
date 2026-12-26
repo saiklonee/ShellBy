@@ -4,6 +4,9 @@ import { code, readCode, replaceCode, startInterview, typeAtEnd } from "./helper
 test("a whole interview, from the link to the end", async ({ browser }) => {
   const { interviewer, candidate, network } = await startInterview(browser);
 
+  // The interviewer opened the room before the candidate joined.
+  for (const page of [interviewer, candidate]) await expect(page.getByRole("timer")).toHaveText(/^00:0/);
+
   network.disconnect();
   await expect(candidate.getByText("Reconnecting.")).toBeVisible();
   await Promise.all([typeAtEnd(candidate, "// offline"), typeAtEnd(interviewer, "// online")]);

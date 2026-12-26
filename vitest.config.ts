@@ -2,6 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    include: ["**/*.test.ts"], // e2e/*.spec.ts belongs to Playwright
     // Each file starts several containers at once, so files take turns.
     fileParallelism: false,
     testTimeout: 30_000,
