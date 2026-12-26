@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Notice } from "../../../../components/notice.tsx";
 import { ReplayLoader } from "../../../../components/replay/replay-loader.tsx";
 import { getAccess } from "../../../../lib/access.ts";
+import { aiEnabled } from "../../../../lib/ai/client.ts";
 
 export const metadata: Metadata = { title: "Replay" };
 
@@ -29,5 +30,12 @@ export default async function ReplayPage({ params }: { params: Promise<{ id: str
       </Notice>
     );
   }
-  return <ReplayLoader roomId={access.roomId} title={found.title} candidateName={found.candidateName ?? "Candidate"} />;
+  return (
+    <ReplayLoader
+      roomId={access.roomId}
+      title={found.title}
+      candidateName={found.candidateName ?? "Candidate"}
+      copilot={aiEnabled()}
+    />
+  );
 }

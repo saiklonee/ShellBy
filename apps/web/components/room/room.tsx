@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { endRoomAction } from "../../app/actions.ts";
+import { Copilot } from "../copilot.tsx";
 import { Logo } from "../logo.tsx";
 import { Editor } from "./editor.tsx";
 import { Results } from "./results.tsx";
@@ -21,6 +22,8 @@ export type RoomProps = {
   startedAt: number | null;
   endedAt: number | null;
   syncUrl: string;
+  /** Only ever true for the interviewer. */
+  copilot: boolean;
 };
 
 const TABS = ["Question", "Code", "Results"] as const;
@@ -82,9 +85,10 @@ export function Room(props: RoomProps) {
         <section
           aria-label="Question"
           tabIndex={0}
-          className={`overflow-auto p-6 leading-relaxed whitespace-pre-wrap wide:row-span-2 ${shown("Question")}`}
+          className={`overflow-auto p-6 leading-relaxed wide:row-span-2 ${shown("Question")}`}
         >
-          {props.prompt}
+          <p className="whitespace-pre-wrap">{props.prompt}</p>
+          {props.copilot && <Copilot roomId={props.roomId} run={run} ended={props.ended} inReplay={false} />}
         </section>
         <section aria-label="Code" className={`dark-area flex min-h-0 min-w-0 flex-col ${shown("Code")}`}>
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">

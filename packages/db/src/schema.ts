@@ -118,3 +118,19 @@ export const scorecards = pgTable("scorecards", {
   notes: text("notes").notNull(),
   updatedAt: time("updated_at").notNull().defaultNow(),
 });
+
+/** One row for each paid request. The output stays null if the request failed. */
+export const aiOutputs = pgTable(
+  "ai_outputs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    inputHash: text("input_hash").notNull(),
+    output: jsonb("output").$type<unknown>(),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (row) => [index("ai_outputs_room").on(row.roomId, row.inputHash)],
+);

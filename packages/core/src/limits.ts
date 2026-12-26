@@ -15,4 +15,7 @@ export const LIMITS = {
   runsPerRoomPerMinute: 10,
   /** Only for Shellby's own errors. */
   retries: 1,
+  aiRequestsPerRoom: 20,
+  /** About 150,000 tokens. */
+  aiInputCharacters: 500_000,
 } as const;

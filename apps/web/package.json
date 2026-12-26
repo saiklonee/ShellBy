@@ -9,6 +9,7 @@
     "typecheck": "next typegen && tsc -p ."
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@hocuspocus/provider": "^4.11.0",
     "@shellby/core": "workspace:*",
     "@shellby/db": "workspace:*",

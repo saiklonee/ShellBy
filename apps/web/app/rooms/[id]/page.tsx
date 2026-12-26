@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Notice } from "../../../components/notice.tsx";
 import { RoomLoader } from "../../../components/room/room-loader.tsx";
 import { getAccess } from "../../../lib/access.ts";
+import { aiEnabled } from "../../../lib/ai/client.ts";
 
 export const metadata: Metadata = { title: "Interview room" };
 
@@ -42,6 +43,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
       startedAt={found.startedAt?.getTime() ?? null}
       endedAt={found.endedAt?.getTime() ?? null}
       syncUrl={process.env.SYNC_URL ?? "ws://localhost:4000"}
+      copilot={access.role === "interviewer" && aiEnabled()}
     />
   );
 }

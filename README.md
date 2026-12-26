@@ -14,6 +14,8 @@ Two people share one editor, press Run, and see the same results. The code they 
 - Either person runs the tests, in JavaScript or Python. Endless loops, memory bombs, fork bombs and network calls are stopped.
 - Hidden tests show the candidate only pass or fail.
 - When the interviewer ends the room, the code becomes read-only.
+- Afterwards, the interviewer can replay the interview at up to 8x, jump to any run, and fill in a scorecard.
+- An optional AI copilot explains runs, suggests follow-up questions and summarises the interview. Every summary point links to a real moment in the replay. It never scores anyone or says whether to hire.
 
 ## How it works
 
@@ -70,6 +72,8 @@ To sign in, create a [GitHub OAuth app](https://github.com/settings/developers) 
 | `pnpm test` | Unit, database, sync and container attack tests |
 | `pnpm test:e2e` | Whole interviews in two browser windows |
 | `pnpm runner:demo` | Runs good and hostile code, and prints what happened |
+| `pnpm eval:ai --check` | Runs the code of the 20 example interviews that test the AI, without asking the AI |
+| `pnpm eval:ai` | Asks the AI about them too. This needs an API key and costs money |
 | `pnpm bench:burst`, `bench:crash`, `bench:sync` | The measurements above |
 
 To put it online, follow [docs/deploy.md](docs/deploy.md).
@@ -80,14 +84,15 @@ To put it online, follow [docs/deploy.md](docs/deploy.md).
 - Each room is for one interviewer and one candidate.
 - There is one app server. If it stops, interviews stop until it returns.
 - A candidate can learn a little about hidden tests from which ones pass.
+- The AI copilot hasn't been measured with a real model yet, only tested with a fake one. Its evaluation finds facts by matching words, so read the answers too.
 - The six questions are fixed. There is no page for adding your own.
 
 ## What would come next
 
-- Measuring on real servers instead of a laptop.
+- Measuring on real servers instead of a laptop, and measuring the AI copilot.
 - Questions written by the interviewer.
 - More than one app server, which needs shared state between sync servers.
 
 ## Built with
 
-TypeScript, Next.js, React, Tailwind CSS, Monaco, Yjs, Hocuspocus, PostgreSQL, Drizzle, Redis, BullMQ, Docker, Better Auth, Zod, Vitest and Playwright.
+TypeScript, Next.js, React, Tailwind CSS, Monaco, Yjs, Hocuspocus, PostgreSQL, Drizzle, Redis, BullMQ, Docker, Better Auth, the Claude API, Zod, Vitest and Playwright.

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPlayer } from "../../lib/player.ts";
 import type { ReplayEvent } from "../../lib/replay.ts";
 import type { RunView } from "../../lib/run-view.ts";
+import { Copilot } from "../copilot.tsx";
 import { Loading } from "../loading.tsx";
 import { Logo } from "../logo.tsx";
 import { CodeView } from "../room/editor.tsx";
@@ -13,7 +14,7 @@ import { Results, RUN_MESSAGES } from "../room/results.tsx";
 const SPEEDS = [1, 4, 8];
 const TICK_MS = 100;
 
-type Props = { roomId: string; title: string; candidateName: string };
+type Props = { roomId: string; title: string; candidateName: string; copilot: boolean };
 
 export function Replay(props: Props) {
   const [events, setEvents] = useState<ReplayEvent[] | null | "loading" | "failed">("loading");
@@ -39,7 +40,7 @@ export function Replay(props: Props) {
         </Link>
       </header>
       {Array.isArray(events) ? (
-        <Player events={events} candidateName={props.candidateName} />
+        <Player {...props} events={events} />
       ) : (
         <main className="m-auto max-w-md p-6 text-center text-muted">
           {events === null
@@ -51,7 +52,7 @@ export function Replay(props: Props) {
   );
 }
 
-function Player({ events, candidateName }: { events: ReplayEvent[]; candidateName: string }) {
+function Player({ events, candidateName, roomId, copilot }: Props & { events: ReplayEvent[] }) {
   const start = events[0]!.at;
   const length = Math.max(1, events.at(-1)!.at - start);
   const player = useMemo(() => createPlayer(events), [events]);
@@ -72,6 +73,8 @@ function Player({ events, candidateName }: { events: ReplayEvent[]; candidateNam
     const follow = () => {
       const linked = linkedTime(events);
       if (linked === null) return;
+      // Forget the link, so clicking the same one again jumps again.
+      window.history.replaceState(null, "", window.location.pathname);
       setPlaying(false);
       setTime(linked);
     };
@@ -149,6 +152,11 @@ function Player({ events, candidateName }: { events: ReplayEvent[]; candidateNam
               </li>
             ))}
           </ul>
+          {copilot && (
+            <div className="px-3">
+              <Copilot roomId={roomId} run={run} ended={events.some(({ kind }) => kind === "ended")} inReplay />
+            </div>
+          )}
         </section>
         <section aria-label="Code" className="dark-area h-[60dvh] min-w-0 wide:h-auto">
           <CodeView code={code} language={language} />

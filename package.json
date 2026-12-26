@@ -16,6 +16,7 @@
     "bench:burst": "node scripts/burst.ts",
     "bench:crash": "node scripts/crash.ts",
     "bench:sync": "node scripts/sync-latency.ts",
+    "eval:ai": "node --env-file-if-exists=.env scripts/eval-ai.ts",
     "typecheck": "pnpm -r typecheck && tsc -p scripts && tsc -p e2e",
     "lint": "eslint .",
     "dev": "pnpm -r --parallel --if-present dev"

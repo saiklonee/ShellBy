@@ -12,6 +12,7 @@ export default defineConfig({
   // Edge is part of Windows, so there is no browser to download.
   use: { baseURL: WEB_URL, channel: process.platform === "win32" ? "msedge" : undefined, trace: "retain-on-failure" },
   webServer: [
+    { command: "node fake-claude.ts", port: 4199 },
     { command: "node node_modules/next/dist/bin/next start -p 3100", cwd: "../apps/web", url: WEB_URL, env },
     { command: "node ../apps/sync/src/server.ts", port: 4100, env },
     { command: "node ../apps/worker/src/worker.ts", wait: { stdout: /Worker ready/ }, env },

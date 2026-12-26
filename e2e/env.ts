@@ -8,6 +8,10 @@ export const env = {
   SYNC_SECRET: "only-for-browser-tests",
   SYNC_PORT: "4100",
   SYNC_URL: "ws://localhost:4100",
+  // e2e/fake-claude.ts, so the tests never cost money
+  ANTHROPIC_BASE_URL: "http://localhost:4199",
+  ANTHROPIC_API_KEY: "not-a-real-key",
+  ANTHROPIC_MODEL: "fake",
   WORKER_ID: "e2e",
   WORKER_CONCURRENCY: "2",
 };

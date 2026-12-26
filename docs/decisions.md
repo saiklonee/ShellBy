@@ -63,3 +63,19 @@ Why Shellby is built this way, and what each choice costs.
 **Why:** the plan listed `@monaco-editor/react`. By default it loads the editor from another company's server, and the shared-editing library needs direct access to the editor anyway. Using `monaco-editor` directly removed one package and one outside dependency.
 
 **Cost:** about 30 more lines to create and clean up the editor.
+
+## Replay stores edits, not video or full copies
+
+**Why:** Yjs already describes every change as a small update. Saving those in order, merged every half second, rebuilds the code at any moment exactly. The player keeps a snapshot every 200 edits, so jumping back doesn't start from the beginning. The same saved edits also repair a room if `sync` crashes before its slower full save.
+
+**Cost:** one more table that grows with each interview, and rooms made before this have no replay.
+
+## The AI must show evidence, and never scores
+
+**Why:** a confident summary can be wrong. Each point must name a moment in the interview. The server removes evidence that doesn't exist, and then any point left without evidence. The answer has no field for a score or for hiring, because that is a person's decision.
+
+**Instructions hidden in the code:** candidate code is sent as JSON data, the prompt says to ignore instructions in it, and the AI has no tools. The worst it could do is write a bad sentence, which only the interviewer sees.
+
+**Cost:** real evidence shows that a moment exists, not that the sentence about it is right. The interviewer still has to look.
+
+**Privacy:** the candidate's name is never added to a request. If candidates type their own name in the code, it is sent as part of the code.
