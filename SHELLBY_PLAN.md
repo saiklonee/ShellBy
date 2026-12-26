@@ -555,8 +555,8 @@ export function toRunView(run: Run, tests: QuestionTest[], role: Access["role"])
 
 **Rules:** four fixed areas: understanding the problem, code quality, testing and debugging, communication. Each is rated 1 to 4 with a written reason. Only the interviewer can see it. There is no total score and no hire suggestion.
 
-- [ ] **Step 1:** Write failing tests: a rating without a reason is refused, a candidate can't read it, and saving again updates the same scorecard.
-- [ ] **Step 2:** Implement with automatic saving. Run the tests. Expected: pass. Commit.
+- [x] **Step 1:** Write failing tests: a rating without a reason is refused, a candidate can't read it, and saving again updates the same scorecard.
+- [x] **Step 2:** Implement with automatic saving. Run the tests. Expected: pass. Commit.
 
 ### Phase 5 gate
 

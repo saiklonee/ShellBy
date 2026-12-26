@@ -5,7 +5,9 @@ import { useActionState } from "react";
 import { deleteRoomAction, resetInviteAction } from "../app/actions.ts";
 import { InviteLink } from "./invite-link.tsx";
 
-export function RoomActions({ roomId, title, canReset, canReplay }: { roomId: string; title: string; canReset: boolean; canReplay: boolean }) {
+type Props = { roomId: string; title: string; canReset: boolean; canReplay: boolean; canScore: boolean };
+
+export function RoomActions({ roomId, title, canReset, canReplay, canScore }: Props) {
   const [state, reset, pending] = useActionState(resetInviteAction, {});
   const ask = (question: string) => (event: React.FormEvent) => {
     if (!window.confirm(question)) event.preventDefault();
@@ -16,6 +18,11 @@ export function RoomActions({ roomId, title, canReset, canReplay }: { roomId: st
         {canReplay && (
           <Link className="button" href={`/rooms/${roomId}/replay`}>
             Replay
+          </Link>
+        )}
+        {canScore && (
+          <Link className="button" href={`/rooms/${roomId}/scorecard`}>
+            Scorecard
           </Link>
         )}
         {canReset && (

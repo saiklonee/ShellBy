@@ -1,3 +1,4 @@
+import type { Scorecard } from "@shellby/core/schemas";
 import type { Language, RunResult, RunStatus, TestCase } from "@shellby/core/types";
 import { sql } from "drizzle-orm";
 import { customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
@@ -108,3 +109,12 @@ export const roomEvents = pgTable(
   },
   (event) => [primaryKey({ columns: [event.roomId, event.seq] })],
 );
+
+export const scorecards = pgTable("scorecards", {
+  roomId: uuid("room_id")
+    .primaryKey()
+    .references(() => rooms.id, { onDelete: "cascade" }),
+  ratings: jsonb("ratings").$type<Scorecard["ratings"]>().notNull(),
+  notes: text("notes").notNull(),
+  updatedAt: time("updated_at").notNull().defaultNow(),
+});

@@ -47,3 +47,22 @@ export const runResultSchema: z.ZodType<RunResult> = z.object({
   output: z.string(),
   durationMs: z.number(),
 });
+
+/** What an interviewer rates, in the order shown. There is no total on purpose. */
+export const SCORE_AREAS = {
+  understanding: "Understanding the problem",
+  quality: "Code quality",
+  testing: "Testing and debugging",
+  communication: "Communication",
+} as const;
+export type ScoreArea = keyof typeof SCORE_AREAS;
+
+const ratingSchema = z.strictObject({
+  score: z.int().min(1).max(4),
+  reason: z.string("Write a reason for each rating").trim().min(1, "Write a reason for each rating").max(2_000),
+});
+export const scorecardSchema = z.strictObject({
+  ratings: z.partialRecord(z.enum(Object.keys(SCORE_AREAS) as [ScoreArea, ...ScoreArea[]]), ratingSchema),
+  notes: z.string().max(10_000),
+});
+export type Scorecard = z.infer<typeof scorecardSchema>;

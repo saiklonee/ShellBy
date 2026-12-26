@@ -31,7 +31,10 @@ export function Replay(props: Props) {
         <h1 className="font-medium">
           {props.title} with {props.candidateName}
         </h1>
-        <Link className="link ml-auto" href={`/rooms/${props.roomId}`}>
+        <Link className="link ml-auto" href={`/rooms/${props.roomId}/scorecard`}>
+          Scorecard
+        </Link>
+        <Link className="link" href={`/rooms/${props.roomId}`}>
           Open room
         </Link>
       </header>
