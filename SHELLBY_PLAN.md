@@ -288,10 +288,10 @@ export const RUN_QUEUE = "runs";
 - A value that is not valid JSON gives the error `The function returned a value that can't be shown as JSON`.
 - A missing function gives `Function <name> was not found`.
 
-- [ ] **Step 1:** Write failing tests that pipe input into each image with `docker run -i --rm`. Check, for both languages: a correct return, printed text appearing only on standard error, a thrown error on one call followed by success on the next, a syntax error reported for every call, and a missing function. For unusual values check `undefined`, a function, `NaN` and a circular object in JavaScript, and a `set` and `float("nan")` in Python. Python `None` returns `null`.
-- [ ] **Step 2:** Run them. Expected: failure because the images don't exist.
-- [ ] **Step 3:** Write the harnesses with no third-party packages. Base the images on the official slim Node LTS and Python images, pinned by digest, running as user `65534:65534`. Start Node with `--max-old-space-size=192`.
-- [ ] **Step 4:** Run `pnpm images && pnpm --filter worker test harness`. Expected: pass. Commit.
+- [x] **Step 1:** Write failing tests that pipe input into each image with `docker run -i --rm`. Check, for both languages: a correct return, printed text appearing only on standard error, a thrown error on one call followed by success on the next, a syntax error reported for every call, and a missing function. For unusual values check `undefined`, a function, `NaN` and a circular object in JavaScript, and a `set` and `float("nan")` in Python. Python `None` returns `null`.
+- [x] **Step 2:** Run them. Expected: failure because the images don't exist.
+- [x] **Step 3:** Write the harnesses with no third-party packages. Base the images on the official slim Node LTS and Python images, pinned by digest, running as user `65534:65534`. Start Node with `--max-old-space-size=192`.
+- [x] **Step 4:** Run `pnpm images && pnpm --filter worker test harness`. Expected: pass. Commit.
 
 ### Task 3: Locked containers
 
