@@ -8,12 +8,15 @@ const testCaseSchema = z.object({
   expected: z.json(),
 });
 
+export const codeSchema = z
+  .string()
+  .refine((code) => new TextEncoder().encode(code).length <= LIMITS.codeBytes, "Code is over 64 KB")
+  .refine((code) => !code.includes("\0"), "Code can't contain empty (NUL) characters");
+
 export const runJobSchema: z.ZodType<RunJob> = z.object({
   runId: z.string().min(1),
   language: z.enum(["javascript", "python"]),
-  code: z
-    .string()
-    .refine((code) => new TextEncoder().encode(code).length <= LIMITS.codeBytes, "Code is over 64 KB"),
+  code: codeSchema,
   entrypoint: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/),
   visibleTests: z.array(testCaseSchema),
   hiddenTests: z.array(testCaseSchema),

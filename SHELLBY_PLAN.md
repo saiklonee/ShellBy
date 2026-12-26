@@ -466,9 +466,9 @@ export function toRunView(run: Run, tests: QuestionTest[], role: Access["role"])
 | `output_limit` | Stopped because it printed too much |
 | `internal_error` | Shellby had a problem. Your code is safe, so try again. |
 
-- [ ] **Step 1:** Write failing tests: 2 requests at the same moment create 1 run, and the second returns its ID; the 11th run in a minute is refused; a run in an ended room is refused; a candidate's response for a hidden test contains none of its values, even when the code prints or throws its inputs; a result missed while `sync` is down is saved after it restarts.
-- [ ] **Step 2:** Implement. Show output and errors as plain text, never as HTML.
-- [ ] **Step 3:** Add a Playwright test: the candidate runs a correct answer, then a wrong one, then an infinite loop, and both windows show each result. Expected: pass. Commit.
+- [x] **Step 1:** Write failing tests: 2 requests at the same moment create 1 run, and the second returns its ID; the 11th run in a minute is refused; a run in an ended room is refused; a candidate's response for a hidden test contains none of its values, even when the code prints or throws its inputs; a result missed while `sync` is down is saved after it restarts.
+- [x] **Step 2:** Implement. Show output and errors as plain text, never as HTML.
+- [x] **Step 3:** Add a Playwright test: the candidate runs a correct answer, then a wrong one, then an infinite loop, and both windows show each result. Expected: pass. Commit.
 
 ### Task 10: Ending an interview
 

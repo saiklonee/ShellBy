@@ -1,9 +1,11 @@
 "use client";
 
 import type { Language } from "@shellby/core/types";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Editor } from "./editor.tsx";
+import { Results } from "./results.tsx";
 import { useRoom } from "./use-room.ts";
+import { useRun } from "./use-run.ts";
 
 export type RoomProps = {
   roomId: string;
@@ -18,7 +20,7 @@ export type RoomProps = {
 };
 
 export function Room(props: RoomProps) {
-  const onMessage = useCallback(() => {}, []);
+  const { run, busy, error, start, onMessage } = useRun(props.roomId);
   const { provider, synced, online, language, people } = useRoom({ ...props, onMessage });
 
   return (
@@ -52,6 +54,13 @@ export function Room(props: RoomProps) {
               <option value="javascript">JavaScript</option>
               <option value="python">Python</option>
             </select>
+            <button
+              className="button button-main ml-auto"
+              disabled={!provider || !synced || !online || busy || props.ended}
+              onClick={() => start(language, provider!.document.getText(`code:${language}`).toString())}
+            >
+              Run tests
+            </button>
           </div>
           <div className="min-h-0 grow">
             {provider && synced ? (
@@ -65,6 +74,7 @@ export function Room(props: RoomProps) {
               <p className="p-5 text-muted">Loading the code</p>
             )}
           </div>
+          <Results run={run} error={error} />
         </section>
       </div>
     </div>

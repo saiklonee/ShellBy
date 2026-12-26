@@ -46,10 +46,16 @@ export async function typeAtEnd(page: Page, text: string) {
   await page.keyboard.type(text, { delay: 20 });
 }
 
+/** Pastes over all the code. Typing it would let the editor add closing brackets of its own. */
 export async function replaceCode(page: Page, text: string) {
   await code(page).click();
   await page.keyboard.press("Control+A");
-  await page.keyboard.insertText(text);
+  await page.evaluate((pasted) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", pasted);
+    document.activeElement!.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  }, text);
+  await expect.poll(() => readCode(page)).toBe(text);
 }
 
 /** The shared code as one string, with Monaco's special spaces turned back into normal ones. */

@@ -1,8 +1,9 @@
 import { Server } from "@hocuspocus/server";
 import { db } from "@shellby/db/client";
 import { pino } from "pino";
-import { admit, roomIdOf } from "./auth.ts";
+import { admit, documentName, roomIdOf } from "./auth.ts";
 import { loadDocument, saveDocument } from "./persistence.ts";
+import { followRuns } from "./results.ts";
 
 const log = pino();
 
@@ -25,12 +26,22 @@ export async function startSync(options: { port: number; secret: string; redisUr
     onStoreDocument: ({ documentName, document }) => saveDocument(roomIdOf(documentName), document),
   });
   await server.listen();
+  const results = followRuns({
+    redisUrl: options.redisUrl,
+    log,
+    // Only the ID. Each browser then asks `web` for the parts its person may see.
+    changed: (roomId, runId) =>
+      server.hocuspocus.documents
+        .get(documentName(roomId))
+        ?.broadcastStateless(JSON.stringify({ type: "run-changed", runId })),
+  });
   log.info({ port: server.address.port }, "Sync ready");
 
   return {
     url: `ws://localhost:${server.address.port}`,
     /** Saves every open document, then stops. */
     async close() {
+      await results.close();
       const sockets = [...server.hocuspocus.documents.values()].flatMap((document) =>
         document.getConnections().map((connection) => connection.webSocket),
       );
