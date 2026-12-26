@@ -8,7 +8,6 @@ import { questions, rooms, runs } from "@shellby/db/schema";
 import { Queue, QueueEvents } from "bullmq";
 import type { Logger } from "pino";
 
-const RECHECK_MS = 30_000;
 const UNFINISHED = ["queued", "running"] as const;
 
 /**
@@ -17,10 +16,11 @@ const UNFINISHED = ["queued", "running"] as const;
  */
 export function followRuns(options: {
   redisUrl: string;
+  recheckMs: number;
   log: Logger;
   changed: (roomId: string, runId: string) => void;
 }) {
-  const { redisUrl, log, changed } = options;
+  const { redisUrl, recheckMs, log, changed } = options;
   const queue = new Queue(RUN_QUEUE, { connection: { url: redisUrl } });
   const events = new QueueEvents(RUN_QUEUE, { connection: { url: redisUrl } });
 
@@ -86,7 +86,7 @@ export function followRuns(options: {
   queue.on("error", report());
 
   void events.waitUntilReady().then(checkUnfinished).catch(report());
-  const timer = setInterval(() => void checkUnfinished().catch(report()), RECHECK_MS);
+  const timer = setInterval(() => void checkUnfinished().catch(report()), recheckMs);
 
   return {
     async close() {

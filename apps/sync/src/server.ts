@@ -1,13 +1,14 @@
 import { Server } from "@hocuspocus/server";
 import { db } from "@shellby/db/client";
 import { pino } from "pino";
-import { admit, documentName, roomIdOf } from "./auth.ts";
+import { admit, documentName, followAccess, roomIdOf } from "./auth.ts";
 import { loadDocument, saveDocument } from "./persistence.ts";
 import { followRuns } from "./results.ts";
 
 const log = pino();
 
-export async function startSync(options: { port: number; secret: string; redisUrl: string }) {
+export async function startSync(options: { port: number; secret: string; redisUrl: string; recheckMs?: number }) {
+  const { redisUrl, recheckMs = 30_000 } = options;
   const server = new Server({
     port: options.port,
     quiet: true,
@@ -26,8 +27,10 @@ export async function startSync(options: { port: number; secret: string; redisUr
     onStoreDocument: ({ documentName, document }) => saveDocument(roomIdOf(documentName), document),
   });
   await server.listen();
+  const access = followAccess({ server: server.hocuspocus, redisUrl, recheckMs, log });
   const results = followRuns({
-    redisUrl: options.redisUrl,
+    redisUrl,
+    recheckMs,
     log,
     // Only the ID. Each browser then asks `web` for the parts its person may see.
     changed: (roomId, runId) =>
@@ -41,6 +44,7 @@ export async function startSync(options: { port: number; secret: string; redisUr
     url: `ws://localhost:${server.address.port}`,
     /** Saves every open document, then stops. */
     async close() {
+      access.close();
       await results.close();
       const sockets = [...server.hocuspocus.documents.values()].flatMap((document) =>
         document.getConnections().map((connection) => connection.webSocket),

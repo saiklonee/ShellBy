@@ -4,6 +4,7 @@ import { db } from "@shellby/db/client";
 import { and, eq, isNull, ne } from "@shellby/db/orm";
 import { questions, rooms } from "@shellby/db/schema";
 import { z } from "zod";
+import { publishRoomEvent } from "./room-events.ts";
 
 export type Access = { roomId: string; role: "interviewer" | "candidate"; name: string };
 type OwnRoom = { roomId: string; interviewerId: string };
@@ -77,6 +78,7 @@ export async function resetInvite({ roomId, interviewerId }: OwnRoom) {
     .where(and(ownedBy(roomId, interviewerId), ne(rooms.status, "ended")))
     .returning({ id: rooms.id });
   if (reset.length === 0) throw notFound();
+  await publishRoomEvent({ type: "access-changed", roomId });
   return { inviteToken };
 }
 
@@ -87,11 +89,13 @@ export async function endRoom({ roomId, interviewerId }: OwnRoom) {
     .update(rooms)
     .set({ status: "ended", endedAt: new Date() })
     .where(and(eq(rooms.id, roomId), ne(rooms.status, "ended")));
+  await publishRoomEvent({ type: "room-ended", roomId });
 }
 
 export async function deleteRoom({ roomId, interviewerId }: OwnRoom) {
   const deleted = await db.delete(rooms).where(ownedBy(roomId, interviewerId)).returning({ id: rooms.id });
   if (deleted.length === 0) throw notFound();
+  await publishRoomEvent({ type: "access-changed", roomId });
 }
 
 /** Decides who someone is in a room from their sign-in or their candidate cookie. */

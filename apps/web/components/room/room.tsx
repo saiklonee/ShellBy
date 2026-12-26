@@ -2,6 +2,7 @@
 
 import type { Language } from "@shellby/core/types";
 import { useEffect, useState } from "react";
+import { endRoomAction } from "../../app/actions.ts";
 import { Editor } from "./editor.tsx";
 import { Results } from "./results.tsx";
 import { useRoom } from "./use-room.ts";
@@ -32,7 +33,13 @@ export function Room(props: RoomProps) {
         <p className="grow text-right text-muted" aria-label="People in the room">
           {people.map((person) => person.name).join(", ")}
         </p>
+        {props.role === "interviewer" && !props.ended && <EndButton roomId={props.roomId} />}
       </header>
+      {props.ended && (
+        <p role="status" className="bg-ink px-4 py-2 text-bg">
+          This interview has ended. The code can be read but not changed.
+        </p>
+      )}
       {!online && (
         <p role="status" className="bg-ink px-4 py-2 text-bg">
           Reconnecting. Your changes are kept on this page.
@@ -78,6 +85,32 @@ export function Room(props: RoomProps) {
         </section>
       </div>
     </div>
+  );
+}
+
+function EndButton({ roomId }: { roomId: string }) {
+  const [state, setState] = useState<"ready" | "ending" | "failed">("ready");
+  async function end() {
+    if (!window.confirm("End this interview? Nobody can change or run the code after this.")) return;
+    setState("ending");
+    try {
+      await endRoomAction(roomId);
+      window.location.reload();
+    } catch {
+      setState("failed");
+    }
+  }
+  return (
+    <>
+      <button className="button" disabled={state === "ending"} onClick={end}>
+        End interview
+      </button>
+      {state === "failed" && (
+        <p role="alert" className="text-fail">
+          The interview didn&apos;t end. Please try again.
+        </p>
+      )}
+    </>
   );
 }
 

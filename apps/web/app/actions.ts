@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getUser, setCandidateCookie } from "../lib/access.ts";
-import { createRoom, deleteRoom, joinRoom, resetInvite, RoomError } from "../lib/rooms.ts";
+import { createRoom, deleteRoom, endRoom, joinRoom, resetInvite, RoomError } from "../lib/rooms.ts";
 
 export type LinkState = { error?: string; roomId?: string; inviteToken?: string };
 
@@ -38,6 +38,10 @@ export async function resetInviteAction(_: LinkState, form: FormData): Promise<L
   } catch (error) {
     return { error: message(error) };
   }
+}
+
+export async function endRoomAction(roomId: string) {
+  await endRoom({ roomId, interviewerId: await interviewerId() });
 }
 
 export async function deleteRoomAction(form: FormData) {

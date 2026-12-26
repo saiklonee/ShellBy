@@ -9,8 +9,8 @@ import * as Y from "yjs";
 import { startSync } from "../src/server.ts";
 
 export const SECRET = "test secret";
-export const startTestSync = (port = 0) =>
-  startSync({ port, secret: SECRET, redisUrl: process.env.REDIS_URL! });
+export const startTestSync = (port = 0, recheckMs?: number) =>
+  startSync({ port, secret: SECRET, redisUrl: process.env.REDIS_URL!, recheckMs });
 
 /** A room with an interviewer (Asha) and a candidate (Ravi). */
 export async function makeRoom() {

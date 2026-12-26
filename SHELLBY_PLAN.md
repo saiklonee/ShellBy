@@ -476,8 +476,8 @@ export function toRunView(run: Run, tests: QuestionTest[], role: Access["role"])
 
 **Rules:** `endRoom` sets the status and publishes `{ type: "room-ended", roomId }` on the Redis channel `shellby:rooms`. `sync` then disconnects everyone, and they reconnect as read-only. `sync` also checks the database on every connection, so a missed message can't leave the room editable. Ask for confirmation before ending or deleting.
 
-- [ ] **Step 1:** Write failing tests: edits after the end are refused; a client that was offline can't add late edits; a run waiting at the end still finishes and shows; ending twice is safe.
-- [ ] **Step 2:** Implement. Run the tests. Expected: pass. Commit.
+- [x] **Step 1:** Write failing tests: edits after the end are refused; a client that was offline can't add late edits; a run waiting at the end still finishes and shows; ending twice is safe.
+- [x] **Step 2:** Implement. Run the tests. Expected: pass. Commit.
 
 ### Phase 3 gate
 
