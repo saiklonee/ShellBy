@@ -380,9 +380,9 @@ export function executeJob(job: RunJob, run: RunContainer): Promise<RunResult>;
 
 **Rules:** the BullMQ job ID is the run ID, so adding it twice runs it once. Use `attempts: 2` and at most one stalled retry. Return a `RunResult` for every outcome caused by candidate code, and throw only for `InfrastructureError`. Keep finished jobs for 1 hour. At start-up, delete containers left by the same worker ID. Default concurrency is the CPU count minus one, with a minimum of 1.
 
-- [ ] **Step 1:** Write failing tests with real Redis: a job completes, the same ID added twice runs once, a timed-out run is not retried, an infrastructure error is retried once, and leftover containers are deleted at start-up.
-- [ ] **Step 2:** Implement. On `SIGTERM`, stop taking jobs, finish current ones, then exit.
-- [ ] **Step 3:** Run the tests. Expected: pass. Commit.
+- [x] **Step 1:** Write failing tests with real Redis: a job completes, the same ID added twice runs once, a timed-out run is not retried, an infrastructure error is retried once, and leftover containers are deleted at start-up.
+- [x] **Step 2:** Implement. On `SIGTERM`, stop taking jobs, finish current ones, then exit.
+- [x] **Step 3:** Run the tests. Expected: pass. Commit.
 
 ### Task 6: Burst and crash proof
 

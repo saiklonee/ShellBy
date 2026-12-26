@@ -3,12 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "node --env-file-if-exists=../../.env src/worker.ts",
     "test": "vitest run --root ../.. --dir apps/worker",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
     "@shellby/core": "workspace:*",
+    "bullmq": "^6.9.1",
     "dockerode": "^5.0.1",
+    "ioredis": "^6.2.0",
+    "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

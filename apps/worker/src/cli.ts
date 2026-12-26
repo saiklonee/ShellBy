@@ -1,6 +1,10 @@
 import type { RunJob } from "@shellby/core/types";
-import { runContainer } from "./container.ts";
+import { deleteLeftovers } from "./cleanup.ts";
+import { containerRunner } from "./container.ts";
 import { executeJob } from "./execute.ts";
+
+const workerId = "demo"; // its own ID, so it never touches a real worker's containers
+const runContainer = containerRunner(workerId);
 
 const job = {
   runId: "demo",
@@ -18,6 +22,7 @@ const demos = [
   ["The next run still works", correct],
 ] as const;
 
+await deleteLeftovers(workerId); // in case the last demo was stopped halfway
 for (const [title, code] of demos) {
   console.log(`\n${title}\n  ${code}`);
   const result = await executeJob({ ...job, code }, runContainer);

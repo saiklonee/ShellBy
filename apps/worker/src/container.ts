@@ -25,7 +25,9 @@ export class InfrastructureError extends Error {
   override name = "InfrastructureError";
 }
 
-const docker = new Docker();
+export const docker = new Docker();
+export const WORKER_LABEL = "shellby.worker";
+const CPU_SECONDS = (2 * LIMITS.runMs) / 1000;
 const READY = '{"type":"ready"}\n';
 
 const lineSchema = z.discriminatedUnion("type", [
@@ -33,11 +35,14 @@ const lineSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("error"), id: z.string(), message: z.string(), durationMs: z.number() }),
 ]);
 
-/** Runs one batch of calls in a new locked container, then deletes the container. */
-export const runContainer: RunContainer = async (input) => {
+/**
+ * Runs one batch of calls in a new locked container, then deletes the container. The label
+ * lets a restarted worker find what it left behind.
+ */
+export const containerRunner = (workerId: string): RunContainer => async (input) => {
   let container: Docker.Container | undefined;
   try {
-    container = await docker.createContainer(containerOptions(input.language));
+    container = await docker.createContainer(containerOptions(input.language, workerId));
     return await runInside(container, input);
   } catch (cause) {
     if (cause instanceof InfrastructureError) throw cause;
@@ -49,10 +54,12 @@ export const runContainer: RunContainer = async (input) => {
   }
 };
 
-function containerOptions(language: Language): Docker.ContainerCreateOptions {
+export const runContainer = containerRunner(hostname());
+
+function containerOptions(language: Language, workerId: string): Docker.ContainerCreateOptions {
   return {
     Image: `shellby-${language}:dev`,
-    Labels: { "shellby.worker": process.env.WORKER_ID ?? hostname() },
+    Labels: { [WORKER_LABEL]: workerId },
     User: "65534:65534",
     AttachStdin: true,
     AttachStdout: true,
@@ -72,7 +79,11 @@ function containerOptions(language: Language): Docker.ContainerCreateOptions {
       MemorySwap: LIMITS.memoryBytes, // same as Memory, so no swap
       NanoCpus: LIMITS.cpus * 1e9,
       // Never copy a crashed program's memory to the host. 1 is Linux's "skip" value; 0 still dumps.
-      Ulimits: [{ Name: "core", Soft: 1, Hard: 1 }],
+      // The CPU limit is a safety net: Linux kills an endless loop even if the worker has died.
+      Ulimits: [
+        { Name: "core", Soft: 1, Hard: 1 },
+        { Name: "cpu", Soft: CPU_SECONDS, Hard: CPU_SECONDS },
+      ],
       Init: true,
       LogConfig: { Type: "none", Config: {} }, // printed text must not fill the server's disk
     },

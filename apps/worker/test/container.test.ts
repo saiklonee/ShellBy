@@ -136,6 +136,13 @@ test("quick runs are reliable", async () => {
 });
 
 describe.concurrent("container", () => {
+  // If the worker dies, nobody is left to stop the container. A long time limit stands in for that.
+  test("an endless loop dies on its own when no worker stops it", async () => {
+    const outcome = await attack("python", "def f():\n    while True: pass", [], 25_000);
+    expect(outcome.end).toBe("crashed");
+    expect(outcome.elapsedMs).toBeLessThan(20_000);
+  });
+
   test("memory outside the JavaScript heap is limited too", async () => {
     const code = "function f() { const a = []; for (;;) a.push(Buffer.alloc(1e7, 1)); }";
     expect((await attack("javascript", code)).end).toBe("memory_limit");
