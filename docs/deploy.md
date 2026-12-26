@@ -1,6 +1,6 @@
 # Putting Shellby online
 
-You need a domain, a GitHub OAuth app and two small Ubuntu 24.04 servers in the same private network. The app server should have 4 GB of memory. The runner needs about 2 GB plus 256 MB for each run at once.
+You need a domain, a GitHub or Google sign-in app (or both) and two small Ubuntu 24.04 servers in the same private network. The app server should have 4 GB of memory. The runner needs about 2 GB plus 256 MB for each run at once.
 
 This guide was rehearsed on one computer. It hasn't been used on real servers yet.
 
@@ -17,14 +17,14 @@ ufw enable
 apt-get install -y unattended-upgrades && dpkg-reconfigure -f noninteractive unattended-upgrades
 ```
 
-Point the domain's A record at this server. In the GitHub OAuth app, set the callback URL to `https://YOUR-DOMAIN/api/auth/callback/github`.
+Point the domain's A record at this server. In the GitHub OAuth app, set the callback URL to `https://YOUR-DOMAIN/api/auth/callback/github`. In the Google client, add `https://YOUR-DOMAIN/api/auth/callback/google` as a redirect address, then publish the consent screen. Until then, only the test users you list can sign in.
 
 Copy the project to `/opt/shellby`, then:
 
 ```sh
 cd /opt/shellby/infra/app
 cp .env.example .env && chmod 600 .env
-nano .env                       # fill in every value
+nano .env                       # fill in the values, as the file explains
 docker compose up -d --build
 docker compose ps               # web and sync should become healthy
 ```

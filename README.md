@@ -8,7 +8,7 @@ Two people share one editor, press Run, and see the same results. The code they 
 
 ## What it does
 
-- The interviewer signs in with GitHub, picks a question and gets one private link.
+- The interviewer signs in with GitHub or Google, picks a question and gets one private link.
 - The candidate opens the link and enters a name. No account is needed.
 - Both type in the same editor and see each other's cursors. Edits made while offline are merged afterwards.
 - Either person runs the tests, in JavaScript or Python. Endless loops, memory bombs, fork bombs and network calls are stopped.
@@ -65,7 +65,12 @@ pnpm db:seed
 pnpm dev                  # http://localhost:3000
 ```
 
-To sign in, create a [GitHub OAuth app](https://github.com/settings/developers) with the callback URL `http://localhost:3000/api/auth/callback/github`.
+To sign in, set up one of these, or both, and put its ID and secret in `.env`:
+
+- a [GitHub OAuth app](https://github.com/settings/developers) with the callback URL `http://localhost:3000/api/auth/callback/github`
+- a [Google web client](https://console.cloud.google.com/apis/credentials) with the redirect address `http://localhost:3000/api/auth/callback/google`
+
+Someone who uses both with the same verified email gets one account.
 
 | Command | What it does |
 |---|---|

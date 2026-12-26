@@ -7,6 +7,7 @@ import { Logo } from "../components/logo.tsx";
 import { Peek } from "../components/peek.tsx";
 import { RoomActions } from "../components/room-actions.tsx";
 import { getUser } from "../lib/access.ts";
+import { signInOptions } from "../lib/auth.ts";
 
 const STATUS = { waiting: "Waiting for the candidate", live: "In progress", ended: "Ended" };
 
@@ -20,7 +21,8 @@ export default async function Home() {
         <p className="mt-4 mb-8 max-w-xl text-xl text-balance text-muted">
           Live coding interviews that can run any code safely.
         </p>
-        <SignIn />
+        {/* Only these two fields: the rest of each option is secret. */}
+        <SignIn options={signInOptions.map(({ id, name }) => ({ id, name }))} />
         <img
           src="/room.png"
           width={1440}
