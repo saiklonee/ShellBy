@@ -4,7 +4,7 @@ import { enqueueRun, RUN_QUEUE } from "@shellby/core/queue";
 import type { RunJob, RunResult } from "@shellby/core/types";
 import { Queue, QueueEvents } from "bullmq";
 import Docker from "dockerode";
-import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { type ContainerOutcome, InfrastructureError, type RunContainer } from "../src/container.ts";
 import { startWorker } from "../src/worker.ts";
 
@@ -144,4 +144,11 @@ test("deletes containers left by the same worker, and only those", async () => {
   } finally {
     await other.remove({ force: true });
   }
+});
+
+test("refuses to start in production without gVisor", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("RUNNER_RUNTIME", "runc");
+  await expect(startWorker({ redisUrl: process.env.REDIS_URL!, workerId: "production", concurrency: 1 })).rejects.toThrow("gVisor");
+  vi.unstubAllEnvs();
 });

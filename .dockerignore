@@ -1,0 +1,7 @@
+**/node_modules
+**/.next
+**/.env
+.git
+.claude
+test-results
+infra/app/backups

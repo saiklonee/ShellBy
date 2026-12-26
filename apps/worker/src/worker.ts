@@ -19,6 +19,9 @@ export async function startWorker(
   run: RunContainer = containerRunner(options.workerId),
 ): Promise<{ close(): Promise<void> }> {
   const { redisUrl, workerId, concurrency } = options;
+  if (process.env.NODE_ENV === "production" && process.env.RUNNER_RUNTIME !== "runsc") {
+    throw new Error("In production, candidate code needs gVisor. Set RUNNER_RUNTIME=runsc.");
+  }
   const deleted = await deleteLeftovers(workerId);
   if (deleted > 0) log.warn({ workerId, deleted }, "Deleted containers left by an earlier worker");
 

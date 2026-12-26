@@ -23,6 +23,13 @@ export async function startSync(options: { port: number; secret: string; redisUr
       connectionConfig.readOnly = readOnly;
       return pass;
     },
+    async onRequest({ request, response }) {
+      if (!request.url?.endsWith("/health")) return;
+      const ok = await db.execute("select 1").then(() => true, () => false);
+      response.writeHead(ok ? 200 : 503, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ ok }));
+      throw null; // tells Hocuspocus that the request was answered
+    },
     onLoadDocument: ({ documentName }) => loadDocument(roomIdOf(documentName)),
     onStoreDocument: ({ documentName, document }) => saveDocument(roomIdOf(documentName), document),
   });

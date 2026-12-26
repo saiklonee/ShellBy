@@ -1,0 +1,24 @@
+[Unit]
+Description=Shellby worker
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+User=shellby
+WorkingDirectory=/opt/shellby
+# REDIS_URL and nothing else that is secret
+EnvironmentFile=/etc/shellby-worker.env
+Environment=NODE_ENV=production RUNNER_RUNTIME=runsc
+ExecStart=/usr/bin/node apps/worker/src/worker.ts
+Restart=always
+RestartSec=5
+# Time to finish the current runs
+TimeoutStopSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

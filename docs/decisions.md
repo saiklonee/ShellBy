@@ -32,6 +32,18 @@ Why Shellby is built this way, and what each choice costs.
 
 **Cost:** one more step for every result, and Redis has to be protected as carefully as the database.
 
+## gVisor on the live runner
+
+**Why:** ordinary containers share the server's kernel, so one kernel bug could be enough to escape. gVisor puts its own kernel, running as a normal program, between the code and the server. The worker refuses to start in production without it.
+
+**What changed in a rehearsal** (gVisor `20261226.0` inside Docker Desktop, 26 December 2026, not yet on a real server):
+
+- Every attack was contained.
+- When code starts too many processes, gVisor ends the run or runs into the memory limit. Plain Docker refuses the extra process and lets the code continue. The candidate sees "Your code stopped with an error".
+- Containers start more slowly. With many starting together on a laptop, two attack tests missed their time limits. The same attacks were stopped correctly one at a time. Measure this on the real runner before choosing how many runs it does at once.
+
+**Cost:** slower starts and system calls, and one more program to keep updated.
+
 ## Visible and hidden tests use separate containers
 
 **Why:** candidate code can print everything it receives. Hidden inputs go into a different container whose output is never shown to the candidate. Expected answers don't enter either container, because the worker compares the results outside.

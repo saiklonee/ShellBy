@@ -135,3 +135,8 @@ test("a message over 1 MB is refused and the room keeps working", async () => {
   await eventually(() => c.code.toString()).toContain("// still here");
   expect(c.code.length).toBeLessThan(10_000);
 });
+
+test("the health page answers", async () => {
+  const response = await fetch(`${sync.url.replace("ws", "http")}/health`);
+  expect([response.status, await response.json()]).toEqual([200, { ok: true }]);
+});

@@ -523,7 +523,7 @@ export function toRunView(run: Run, tests: QuestionTest[], role: Access["role"])
 - Back up PostgreSQL every night, keep 7 copies, and test restoring one.
 - Turn on automatic security updates. Log run IDs and statuses, never code or tokens.
 
-- [ ] **Step 1:** Write the setup files and a deploy guide with exact commands.
+- [x] **Step 1:** Write the setup files and a deploy guide with exact commands.
 - [ ] **Step 2:** On the runner, repeat every attack test from Task 3 with gVisor. Expected: all pass. If gVisor changes speed or a limit, record it in `docs/decisions.md`.
 - [ ] **Step 3:** After approval, deploy. Add a health page for `web` and `sync`, and a daily check that a real run passes.
 - [ ] **Step 4:** Stop the runner server during an interview. Expected: both people can keep typing, and waiting runs finish after it returns.
