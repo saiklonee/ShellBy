@@ -1,8 +1,12 @@
 import type { Json, Language, RunJob } from "@shellby/core/types";
 import Docker from "dockerode";
 import { afterAll, describe, expect, test } from "vitest";
-import { InfrastructureError, runContainer } from "../src/container.ts";
+import { containerRunner, InfrastructureError, WORKER_LABEL } from "../src/container.ts";
 import { executeJob } from "../src/execute.ts";
+
+// Its own name, so other workers on this computer can't affect the check at the end.
+const WORKER_ID = "attack-test";
+const runContainer = containerRunner(WORKER_ID);
 
 const attack = (language: Language, code: string, args: Json[] = [], timeoutMs = 5_000) =>
   runContainer({ language, code, entrypoint: "f", calls: [{ id: "t1", args }], timeoutMs });
@@ -178,6 +182,6 @@ describe.concurrent("container", () => {
 });
 
 afterAll(async () => {
-  const left = await new Docker().listContainers({ all: true, filters: { label: ["shellby.worker"] } });
+  const left = await new Docker().listContainers({ all: true, filters: { label: [`${WORKER_LABEL}=${WORKER_ID}`] } });
   expect(left.map((c) => c.Id)).toEqual([]);
 });
