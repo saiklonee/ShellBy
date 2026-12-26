@@ -1,4 +1,5 @@
 import { createHmac, randomUUID } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page } from "@playwright/test";
 import { session, user } from "@shellby/db/auth-schema";
 import { db } from "@shellby/db/client";
@@ -80,4 +81,17 @@ async function breakableNetwork(page: Page) {
     },
     reconnect: () => void (broken = false),
   };
+}
+
+/** Checks a page at every width for things cut off sideways and for accessibility problems. */
+export async function checkDesign(page: Page, name: string) {
+  for (const width of [1440, 900, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${name} at ${width} is too wide`).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter(({ impact }) => impact === "serious" || impact === "critical");
+    expect(serious.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`), `${name} at ${width}`).toEqual([]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${width}.png` });
+  }
 }

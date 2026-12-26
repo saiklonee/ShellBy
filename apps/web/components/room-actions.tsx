@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { deleteRoomAction, resetInviteAction } from "../app/actions.ts";
 import { InviteLink } from "./invite-link.tsx";
 
-export function RoomActions({ roomId, title, canReset }: { roomId: string; title: string; canReset: boolean }) {
+export function RoomActions({ roomId, title, canReset, canReplay }: { roomId: string; title: string; canReset: boolean; canReplay: boolean }) {
   const [state, reset, pending] = useActionState(resetInviteAction, {});
   const ask = (question: string) => (event: React.FormEvent) => {
     if (!window.confirm(question)) event.preventDefault();
@@ -12,6 +13,11 @@ export function RoomActions({ roomId, title, canReset }: { roomId: string; title
   return (
     <>
       <div className="mt-4 flex flex-wrap gap-2">
+        {canReplay && (
+          <Link className="button" href={`/rooms/${roomId}/replay`}>
+            Replay
+          </Link>
+        )}
         {canReset && (
           <form action={reset} onSubmit={ask("Make a new link? The old link stops working and the current candidate is signed out. The code is kept.")}>
             <input type="hidden" name="roomId" value={roomId} />

@@ -1,6 +1,6 @@
 import type { Language, RunResult, RunStatus, TestCase } from "@shellby/core/types";
 import { sql } from "drizzle-orm";
-import { customType, index, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema.ts";
 
 export type QuestionTest = TestCase & { hidden: boolean };
@@ -26,6 +26,16 @@ export const runStatus = pgEnum("run_status", [
   "output_limit",
   "internal_error",
 ] satisfies [RunStatus, ...RunStatus[]]);
+
+/** Saved by `sync`. Runs and the end of the interview are already in their own tables. */
+export type RoomEvent =
+  | { kind: "edit"; payload: { update: string } } // several Yjs updates merged into one, as base64
+  | { kind: "language"; payload: { language: Language } }
+  | { kind: "joined" | "left"; payload: { role: "interviewer" | "candidate" } };
+export const eventKind = pgEnum("event_kind", ["edit", "language", "joined", "left"] satisfies [
+  RoomEvent["kind"],
+  ...RoomEvent["kind"][],
+]);
 
 export const questions = pgTable("questions", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -83,4 +93,18 @@ export const runs = pgTable(
       .on(run.roomId)
       .where(sql`${run.status} in ('queued', 'running')`),
   ],
+);
+
+export const roomEvents = pgTable(
+  "room_events",
+  {
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    at: time("at").notNull(),
+    kind: eventKind("kind").notNull(),
+    payload: jsonb("payload").$type<RoomEvent["payload"]>().notNull(),
+  },
+  (event) => [primaryKey({ columns: [event.roomId, event.seq] })],
 );

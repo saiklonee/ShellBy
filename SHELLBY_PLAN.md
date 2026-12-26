@@ -545,9 +545,9 @@ export function toRunView(run: Run, tests: QuestionTest[], role: Access["role"])
 
 **Produces:** `getReplay(roomId: string): Promise<ReplayEvent[]>`, for the interviewer only. Event kinds are `edit` (one Yjs update), `language`, `run`, `joined`, `left` and `ended`.
 
-- [ ] **Step 1:** Write failing tests: replaying every event gives exactly the final code; events stay in order after a sync restart; a candidate can't open the replay; rooms made before this feature say "No replay was saved for this interview."
-- [ ] **Step 2:** Save edits in batches every 500 ms. Build the player with play, pause, 1x, 4x and 8x speed, a time slider, and marks for runs. Save a snapshot every 200 events so jumping stays quick.
-- [ ] **Step 3:** Run the tests. Expected: pass. Commit.
+- [x] **Step 1:** Write failing tests: replaying every event gives exactly the final code; events stay in order after a sync restart; a candidate can't open the replay; rooms made before this feature say "No replay was saved for this interview."
+- [x] **Step 2:** Save edits in batches every 500 ms. Build the player with play, pause, 1x, 4x and 8x speed, a time slider, and marks for runs. Save a snapshot every 200 events so jumping stays quick.
+- [x] **Step 3:** Run the tests. Expected: pass. Commit.
 
 ### Task 15: Scorecard
 

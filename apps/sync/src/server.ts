@@ -2,6 +2,7 @@ import { Server } from "@hocuspocus/server";
 import { db } from "@shellby/db/client";
 import { pino } from "pino";
 import { admit, documentName, followAccess, roomIdOf } from "./auth.ts";
+import { recordRooms } from "./events.ts";
 import { loadDocument, saveDocument } from "./persistence.ts";
 import { followRuns } from "./results.ts";
 
@@ -9,6 +10,7 @@ const log = pino();
 
 export async function startSync(options: { port: number; secret: string; redisUrl: string; recheckMs?: number }) {
   const { redisUrl, recheckMs = 30_000 } = options;
+  const recorder = recordRooms(log);
   const server = new Server({
     port: options.port,
     quiet: true,
@@ -31,7 +33,19 @@ export async function startSync(options: { port: number; secret: string; redisUr
       throw null; // tells Hocuspocus that the request was answered
     },
     onLoadDocument: ({ documentName }) => loadDocument(roomIdOf(documentName)),
-    onStoreDocument: ({ documentName, document }) => saveDocument(roomIdOf(documentName), document),
+    afterLoadDocument: ({ documentName, document }) => recorder.start(roomIdOf(documentName), document),
+    async connected({ documentName, context }) {
+      recorder.add(roomIdOf(documentName), { kind: "joined", payload: { role: context.role } });
+    },
+    async onDisconnect({ documentName, context }) {
+      recorder.add(roomIdOf(documentName), { kind: "left", payload: { role: context.role } });
+    },
+    async onStoreDocument({ documentName, document }) {
+      // Edits first, so the replay never misses something the saved document has.
+      await recorder.flush(roomIdOf(documentName));
+      await saveDocument(roomIdOf(documentName), document);
+    },
+    afterUnloadDocument: ({ documentName }) => recorder.stop(roomIdOf(documentName)),
   });
   await server.listen();
   const access = followAccess({ server: server.hocuspocus, redisUrl, recheckMs, log });

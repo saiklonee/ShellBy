@@ -76,7 +76,7 @@ export default async function Home() {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <RoomActions roomId={room.id} title={room.title} canReset={room.status !== "ended"} />
+            <RoomActions roomId={room.id} title={room.title} canReset={room.status !== "ended"} canReplay={room.status === "ended"} />
           </li>
         ))}
       </ul>

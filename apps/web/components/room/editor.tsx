@@ -41,26 +41,53 @@ monaco.editor.defineTheme("shellby", {
   },
 });
 
+function createEditor(element: HTMLElement, options: monaco.editor.IStandaloneEditorConstructionOptions) {
+  void document.fonts.ready.then(() => monaco.editor.remeasureFonts());
+  return monaco.editor.create(element, {
+    automaticLayout: true,
+    fontSize: 14,
+    minimap: { enabled: false },
+    scrollBeyondLastLine: false,
+    theme: "shellby",
+    fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--font-jetbrains-mono"),
+    lineHeight: 1.6,
+    padding: { top: 20, bottom: 12 }, // room for the name above a cursor on the first line
+    ...options,
+  });
+}
+
+/** Shows code that nobody is editing, such as a moment in a replay. */
+export function CodeView({ code, language }: { code: string; language: Language }) {
+  const element = useRef<HTMLDivElement>(null);
+  const [editor, setEditor] = useState<monaco.editor.IStandaloneCodeEditor | null>(null);
+  useEffect(() => {
+    const created = createEditor(element.current!, { readOnly: true, ariaLabel: "Code at this moment" });
+    setEditor(created);
+    return () => {
+      created.getModel()?.dispose();
+      created.dispose();
+    };
+  }, []);
+  useEffect(() => {
+    const model = editor?.getModel();
+    if (!editor || !model) return;
+    monaco.editor.setModelLanguage(model, language);
+    if (model.getValue() === code) return;
+    const scroll = editor.getScrollTop();
+    model.setValue(code);
+    editor.setScrollTop(scroll);
+  }, [editor, code, language]);
+  return <div ref={element} className="h-full" data-testid="editor" />;
+}
+
 export function Editor(props: { provider: HocuspocusProvider; language: Language; readOnly: boolean; people: Person[] }) {
   const { provider, language, readOnly, people } = props;
   const element = useRef<HTMLDivElement>(null);
   const [editor, setEditor] = useState<monaco.editor.IStandaloneCodeEditor | null>(null);
 
   useEffect(() => {
-    const created = monaco.editor.create(element.current!, {
-      model: null,
-      automaticLayout: true,
-      fontSize: 14,
-      minimap: { enabled: false },
-      scrollBeyondLastLine: false,
-      theme: "shellby",
-      fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--font-jetbrains-mono"),
-      lineHeight: 1.6,
-      padding: { top: 20, bottom: 12 }, // room for the name above a cursor on the first line
-      ariaLabel: "Shared code editor",
-    });
+    const created = createEditor(element.current!, { model: null, ariaLabel: "Shared code editor" });
     setEditor(created);
-    void document.fonts.ready.then(() => monaco.editor.remeasureFonts());
     return () => created.dispose();
   }, []);
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Language } from "@shellby/core/types";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { endRoomAction } from "../../app/actions.ts";
@@ -56,7 +57,12 @@ export function Room(props: RoomProps) {
       </header>
       {props.ended ? (
         <p role="status" className="bg-ink px-4 py-2 text-bg">
-          This interview has ended. The code can be read but not changed.
+          This interview has ended. The code can be read but not changed.{" "}
+          {props.role === "interviewer" && (
+            <Link className="underline underline-offset-4" href={`/rooms/${props.roomId}/replay`}>
+              Watch the replay
+            </Link>
+          )}
         </p>
       ) : (
         !online && (

@@ -88,7 +88,7 @@ function Test({ test, name }: { test: TestView; name: string }) {
           {details.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-muted">{label}</dt>
-              <dd className="max-h-32 overflow-auto font-mono wrap-anywhere whitespace-pre-wrap">{value}</dd>
+              <dd tabIndex={0} className="max-h-32 overflow-auto font-mono wrap-anywhere whitespace-pre-wrap">{value}</dd>
             </div>
           ))}
         </dl>
