@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #f5f3ee;
+  --color-surface: #fcfbf8;
+  --color-ink: #191731;
+  --color-muted: #5f5c73;
+  --color-line: #e2ded5;
+  --color-accent: #4b3fd1;
+  --color-pass: #1f7a4d;
+  --color-fail: #b3372f;
+  --radius-card: 8px;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex cursor-pointer items-center rounded-card border border-line bg-surface px-4 py-2 font-medium disabled:cursor-default disabled:opacity-50;
+  }
+  .button-main {
+    @apply border-ink bg-ink text-bg;
+  }
+  .card {
+    @apply rounded-card border border-line bg-surface p-5;
+  }
+  .field {
+    @apply w-full rounded-card border border-line bg-surface px-3 py-2;
+  }
+}

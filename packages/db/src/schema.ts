@@ -1,6 +1,7 @@
 import type { Language, RunResult, RunStatus, TestCase } from "@shellby/core/types";
 import { sql } from "drizzle-orm";
 import { customType, index, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { user } from "./auth-schema.ts";
 
 export type QuestionTest = TestCase & { hidden: boolean };
 
@@ -41,13 +42,15 @@ export const rooms = pgTable(
   "rooms",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    // Becomes a foreign key when Better Auth's tables arrive in Task 7.
-    interviewerId: text("interviewer_id").notNull(),
+    interviewerId: text("interviewer_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     questionId: uuid("question_id")
       .notNull()
       .references(() => questions.id),
     status: roomStatus("status").notNull().default("waiting"),
     inviteHash: text("invite_hash").notNull().unique(),
+    invitedAt: time("invited_at").notNull().defaultNow(),
     candidateName: text("candidate_name"),
     candidateSessionHash: text("candidate_session_hash"),
     ydoc: bytea("ydoc"),

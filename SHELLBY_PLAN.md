@@ -420,9 +420,9 @@ export function deleteRoom(input: { roomId: string; interviewerId: string }): Pr
 
 **Rules:** invite and session tokens are 32 random bytes. Store only their SHA-256 hashes. The candidate cookie is `HttpOnly`, `SameSite=Lax`, `Secure` in production, and valid for one room. Opening the link doesn't claim the place, but submitting a name does. One candidate per room: anyone else sees "This interview already has a candidate." `resetInvite` makes a new link and signs the old candidate out, without deleting code. Names are 1 to 40 characters.
 
-- [ ] **Step 1:** Write failing tests: another interviewer can't open, end or delete the room; a wrong token fails; a second candidate is refused; the first candidate can return with their cookie; the link fails 24 hours after the end and after 7 unused days; resetting makes the old link fail.
-- [ ] **Step 2:** Implement, with GitHub sign-in through Better Auth.
-- [ ] **Step 3:** Build plain, working pages. Task 11 adds the final look. Run the tests. Expected: pass. Commit.
+- [x] **Step 1:** Write failing tests: another interviewer can't open, end or delete the room; a wrong token fails; a second candidate is refused; the first candidate can return with their cookie; the link fails 24 hours after the end and after 7 unused days; resetting makes the old link fail.
+- [x] **Step 2:** Implement, with GitHub sign-in through Better Auth.
+- [x] **Step 3:** Build plain, working pages. Task 11 adds the final look. Run the tests. Expected: pass. Commit.
 
 ### Task 8: Shared editor
 

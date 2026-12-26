@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { db } from "../src/client.ts";
+import { user } from "../src/auth-schema.ts";
 import { questions, rooms, runs } from "../src/schema.ts";
 import { prepareTestDb } from "./prepare.ts";
 
@@ -12,6 +13,8 @@ afterAll(() => db.$client.end());
 beforeEach(async () => {
   await db.delete(rooms);
   await db.delete(questions);
+  await db.delete(user);
+  await db.insert(user).values({ id: "u1", name: "Asha", email: "asha@example.com" });
   const [question] = await db
     .insert(questions)
     .values({
