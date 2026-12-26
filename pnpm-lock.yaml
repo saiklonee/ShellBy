@@ -188,12 +188,21 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0)
+      '@shellby/core':
+        specifier: workspace:*
+        version: link:packages/core
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      bullmq:
+        specifier: ^6.9.1
+        version: 6.9.1(ioredis@6.2.0)(pg@8.23.1)
       eslint:
         specifier: ^10.17.0
         version: 10.17.0
+      ioredis:
+        specifier: ^6.2.0
+        version: 6.2.0
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -203,6 +212,9 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
+      worker:
+        specifier: workspace:*
+        version: link:apps/worker
 
   apps/worker:
     dependencies:

@@ -12,16 +12,22 @@
     "db:migrate": "pnpm --filter @shellby/db migrate",
     "db:seed": "pnpm --filter @shellby/db seed",
     "runner:demo": "node apps/worker/src/cli.ts",
-    "typecheck": "pnpm -r typecheck",
+    "bench:burst": "node scripts/burst.ts",
+    "bench:crash": "node scripts/crash.ts",
+    "typecheck": "pnpm -r typecheck && tsc -p scripts",
     "lint": "eslint .",
     "dev": "pnpm -r --parallel --if-present dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@shellby/core": "workspace:*",
     "@types/node": "^24.19.5",
+    "bullmq": "^6.9.1",
     "eslint": "^10.17.0",
+    "ioredis": "^6.2.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "worker": "workspace:*"
   }
 }

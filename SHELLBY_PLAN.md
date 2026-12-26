@@ -388,9 +388,9 @@ export function executeJob(job: RunJob, run: RunContainer): Promise<RunResult>;
 
 **Files:** Create `scripts/burst.ts`, `scripts/crash.ts`, `BENCHMARKS.md`.
 
-- [ ] **Step 1:** `pnpm bench:burst --runs 1000` adds 1,000 mixed runs: 70% correct, 20% wrong, 10% infinite loops. It checks that every run finishes once with the expected status, then prints total time, runs per second, and median and 95th percentile waiting time.
-- [ ] **Step 2:** `pnpm bench:crash` kills a worker process during a run, starts another, and checks that the job finishes.
-- [ ] **Step 3:** Run both. Expected: 1,000 finished, 0 lost, 0 wrong statuses, and the crashed job completed. Record the real output with the date and machine. Commit.
+- [x] **Step 1:** `pnpm bench:burst --runs 1000` adds 1,000 mixed runs: 70% correct, 20% wrong, 10% infinite loops. It checks that every run finishes once with the expected status, then prints total time, runs per second, and median and 95th percentile waiting time.
+- [x] **Step 2:** `pnpm bench:crash` kills a worker process during a run, starts another, and checks that the job finishes.
+- [x] **Step 3:** Run both. Expected: 1,000 finished, 0 lost, 0 wrong statuses, and the crashed job completed. Record the real output with the date and machine. Commit.
 
 ### Phase 2 gate
 
