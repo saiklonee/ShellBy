@@ -330,8 +330,8 @@ export function executeJob(job: RunJob, run: RunContainer): Promise<RunResult>;
 - `RunResult.output` holds output from the visible container only.
 - Final status order: a limit, then `runtime_error`, then `failed`, then `passed`.
 
-- [ ] **Step 1:** Write failing `executeJob` tests with a fake `RunContainer`: all pass, one wrong hidden answer, a limit in the visible container, the time left being passed to the second container, and text printed by the hidden container missing from `output`.
-- [ ] **Step 2:** Write failing attack tests with real containers, in both languages:
+- [x] **Step 1:** Write failing `executeJob` tests with a fake `RunContainer`: all pass, one wrong hidden answer, a limit in the visible container, the time left being passed to the second container, and text printed by the hidden container missing from `output`.
+- [x] **Step 2:** Write failing attack tests with real containers, in both languages:
 
 | Attack | Expected |
 |---|---|
@@ -345,9 +345,9 @@ export function executeJob(job: RunJob, run: RunContainer): Promise<RunResult>;
 | `process.exit(0)` or `os._exit(0)` | `crashed` |
 | Print a fake "passed" protocol line | Test still judged by its value |
 
-- [ ] **Step 3:** Run them. Expected: fail. Implement both functions.
-- [ ] **Step 4:** Add a check that no container with the `shellby.worker` label remains after the test suite.
-- [ ] **Step 5:** Add `pnpm runner:demo`, which prints results for one correct solution, one wrong solution and one infinite loop. Run all tests. Expected: pass. Commit.
+- [x] **Step 3:** Run them. Expected: fail. Implement both functions.
+- [x] **Step 4:** Add a check that no container with the `shellby.worker` label remains after the test suite.
+- [x] **Step 5:** Add `pnpm runner:demo`, which prints results for one correct solution, one wrong solution and one infinite loop. Run all tests. Expected: pass. Commit.
 
 ### Phase 1 gate
 

@@ -11,16 +11,17 @@ type Line = { type: string; id?: string; value?: Json; message?: string; duratio
 async function run(language: Language, code: string, argLists: Json[][] = [[]], entrypoint = "f") {
   const child = spawn("docker", ["run", "-i", "--rm", "--network=none", `shellby-${language}:dev`]);
   const calls = argLists.map((args, i) => ({ id: `t${i + 1}`, args }));
-  child.stdin.end(JSON.stringify({ code, entrypoint, calls }));
+  child.stdin.write(JSON.stringify({ code, entrypoint, calls }) + "\n"); // left open, as the worker does
   const [stdout, stderr] = await Promise.all([text(child.stdout), text(child.stderr)]);
   expect(stdout, stderr).not.toBe("");
   const lines = stdout.trimEnd().split("\n").map((line) => JSON.parse(line) as Line);
-  expect(lines[0]).toEqual({ type: "ready" });
+  expect(stdout.split("\n")[0]).toBe('{"type":"ready"}'); // the worker matches these exact bytes
   return { results: lines.slice(1), stderr };
 }
 
 const samples = {
   javascript: {
+    printLots: `function f() { for (let i = 0; i < 1000; i++) console.log("x".repeat(999)); return 1; }`,
     add: "function f(a, b) { return a + b; }",
     print: `function f() { console.log("hello"); process.stdout.write("raw"); return 1; }`,
     throwOnce: `function f(x) { if (x === 0) throw new TypeError("no zero"); return x; }`,
@@ -30,6 +31,7 @@ const samples = {
     leftover: "function f() { setInterval(() => {}, 1000); return 1; }",
   },
   python: {
+    printLots: `def f():\n    for i in range(1000): print("x" * 999)\n    return 1`,
     add: "def f(a, b):\n    return a + b",
     print: `import os\ndef f():\n    print("hello")\n    os.write(1, b"raw")\n    return 1`,
     throwOnce: `def f(x):\n    if x == 0:\n        raise TypeError("no zero")\n    return x`,
@@ -56,6 +58,11 @@ describe.concurrent.each(["javascript", "python"] as const)("%s harness", (langu
     expect(results).toMatchObject([{ type: "return", value: 1 }]);
     expect(stderr).toContain("hello");
     expect(stderr).toContain("raw");
+  });
+
+  test("loses no printed text", async () => {
+    const { stderr } = await run(language, code.printLots);
+    expect(stderr.length).toBe(1_000_000);
   });
 
   test("keeps going after one call throws", async () => {
@@ -92,7 +99,7 @@ describe.concurrent.each(["javascript", "python"] as const)("%s harness", (langu
   test("finishes even when the code leaves work running", async () => {
     const { results } = await run(language, code.leftover);
     expect(results).toMatchObject([{ type: "return", value: 1 }]);
-  }, 20_000);
+  });
 });
 
 describe.concurrent("values that are not JSON", () => {

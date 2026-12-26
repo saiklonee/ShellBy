@@ -10,16 +10,17 @@ import types
 
 NOT_JSON = "The function returned a value that can't be shown as JSON"
 
-request = json.loads(sys.stdin.buffer.read())
+request = json.loads(sys.stdin.buffer.readline())
 entrypoint = request["entrypoint"]
 
 # Keep the real standard output for the protocol, and point the candidate's at standard error.
 protocol = os.fdopen(os.dup(1), "w")
 os.dup2(2, 1)
+os.dup2(os.open(os.devnull, os.O_RDONLY), 0)  # input() fails at once instead of waiting
 
 
 def send(line):
-    protocol.write(json.dumps(line) + "\n")
+    protocol.write(json.dumps(line, separators=(",", ":")) + "\n")
     protocol.flush()
 
 

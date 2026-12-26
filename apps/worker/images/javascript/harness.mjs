@@ -1,16 +1,25 @@
 // Runs inside the container. Reads one JSON request, calls the candidate's function, and
 // writes one JSON line per call. It never receives the expected answers.
-import { readFileSync, writeSync } from "node:fs";
+import { readSync, writeSync } from "node:fs";
 import { createRequire } from "node:module";
+import { Writable } from "node:stream";
 
 const NOT_JSON = "The function returned a value that can't be shown as JSON";
 
 const send = (line) => writeSync(1, JSON.stringify(line) + "\n");
 
-const { code, entrypoint, calls } = JSON.parse(readFileSync(0, "utf8"));
+const { code, entrypoint, calls } = JSON.parse(readLine());
 
 // Standard output is for the protocol, so everything the candidate prints goes to standard error.
-Object.defineProperty(process, "stdout", { get: () => process.stderr });
+// Writes are synchronous. Node's own are not, so a busy loop or an exit would lose text.
+const printed = new Writable({
+  write(chunk, _encoding, done) {
+    writeSync(2, chunk);
+    done();
+  },
+});
+Object.defineProperty(process, "stdout", { get: () => printed });
+Object.defineProperty(process, "stderr", { get: () => printed });
 send({ type: "ready" });
 
 let solution;
@@ -37,6 +46,18 @@ for (const { id, args } of calls) {
   send({ ...line, durationMs: performance.now() - start });
 }
 process.exit(0); // don't wait for timers the candidate left running
+
+/** The request is one line. Waiting for end of input instead would need the sender to disconnect. */
+function readLine() {
+  const chunks = [];
+  const buffer = Buffer.alloc(65_536);
+  let size;
+  do {
+    size = readSync(0, buffer);
+    chunks.push(Buffer.from(buffer.subarray(0, size)));
+  } while (size > 0 && buffer[size - 1] !== 10);
+  return Buffer.concat(chunks).toString();
+}
 
 function describe(error) {
   try {
