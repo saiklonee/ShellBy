@@ -1,8 +1,9 @@
 packages:
   - "packages/*"
   - "apps/*"
-# Optional speed-ups pulled in by dockerode. Not needed, so their install scripts stay blocked.
+# Optional extras of dockerode and drizzle-kit. Not needed, so their install scripts stay blocked.
 allowBuilds:
   cpu-features: false
+  esbuild: false
   protobufjs: false
   ssh2: false

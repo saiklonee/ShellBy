@@ -365,10 +365,10 @@ export function executeJob(job: RunJob, run: RunContainer): Promise<RunResult>;
 
 **Produces:** `db`, all version 1 tables, `pnpm db:migrate`, `pnpm db:seed`.
 
-- [ ] **Step 1:** Write failing tests against a real test database: a second active run in the same room is refused by the index, a new run is allowed after the first finishes, and deleting a room deletes its runs.
-- [ ] **Step 2:** Implement the schema and migration. Run the tests. Expected: pass.
-- [ ] **Step 3:** Seed six questions with wording written for Shellby: `two-sum` (easy), `valid-brackets` (easy), `merge-intervals` (medium), `lru-cache-operations` (medium, takes a list of operations and returns their outputs), `course-order-possible` (medium) and `word-ladder-length` (hard). Each needs a prompt, starter code in both languages, 2 visible tests and at least 4 hidden tests. Every question must have exactly one correct answer for each input.
-- [ ] **Step 4:** Add a reference solution per language, stored under `packages/db/test/solutions/`, and a test that runs every one through `executeJob`. Expected: 12 passes. Commit.
+- [x] **Step 1:** Write failing tests against a real test database: a second active run in the same room is refused by the index, a new run is allowed after the first finishes, and deleting a room deletes its runs.
+- [x] **Step 2:** Implement the schema and migration. Run the tests. Expected: pass.
+- [x] **Step 3:** Seed six questions with wording written for Shellby: `two-sum` (easy), `valid-brackets` (easy), `merge-intervals` (medium), `lru-cache-operations` (medium, takes a list of operations and returns their outputs), `course-order-possible` (medium) and `word-ladder-length` (hard). Each needs a prompt, starter code in both languages, 2 visible tests and at least 4 hidden tests. Every question must have exactly one correct answer for each input.
+- [x] **Step 4:** Add a reference solution per language, stored under `packages/db/test/solutions/`, and a test that runs every one through `executeJob`. Expected: 12 passes. Commit.
 
 ### Task 5: Worker
 

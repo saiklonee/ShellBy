@@ -9,6 +9,8 @@
   "scripts": {
     "test": "vitest run",
     "images": "docker build -q -t shellby-javascript:dev apps/worker/images/javascript && docker build -q -t shellby-python:dev apps/worker/images/python",
+    "db:migrate": "pnpm --filter @shellby/db migrate",
+    "db:seed": "pnpm --filter @shellby/db seed",
     "runner:demo": "node apps/worker/src/cli.ts",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",

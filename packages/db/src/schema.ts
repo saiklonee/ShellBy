@@ -1,0 +1,83 @@
+import type { Language, RunResult, RunStatus, TestCase } from "@shellby/core/types";
+import { sql } from "drizzle-orm";
+import { customType, index, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+
+export type QuestionTest = TestCase & { hidden: boolean };
+
+const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
+  dataType: () => "bytea",
+  toDriver: (bytes) => Buffer.from(bytes),
+});
+const time = (name: string) => timestamp(name, { withTimezone: true });
+
+export const difficulty = pgEnum("difficulty", ["easy", "medium", "hard"]);
+export const language = pgEnum("language", ["javascript", "python"] satisfies [Language, ...Language[]]);
+export const roomStatus = pgEnum("room_status", ["waiting", "live", "ended"]);
+export const requester = pgEnum("requester", ["interviewer", "candidate"]);
+export const runStatus = pgEnum("run_status", [
+  "queued",
+  "running",
+  "passed",
+  "failed",
+  "runtime_error",
+  "timed_out",
+  "memory_limit",
+  "output_limit",
+  "internal_error",
+] satisfies [RunStatus, ...RunStatus[]]);
+
+export const questions = pgTable("questions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  prompt: text("prompt").notNull(),
+  difficulty: difficulty("difficulty").notNull(),
+  entrypoints: jsonb("entrypoints").$type<Record<Language, string>>().notNull(),
+  starterCode: jsonb("starter_code").$type<Record<Language, string>>().notNull(),
+  tests: jsonb("tests").$type<QuestionTest[]>().notNull(),
+});
+
+export const rooms = pgTable(
+  "rooms",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Becomes a foreign key when Better Auth's tables arrive in Task 7.
+    interviewerId: text("interviewer_id").notNull(),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => questions.id),
+    status: roomStatus("status").notNull().default("waiting"),
+    inviteHash: text("invite_hash").notNull().unique(),
+    candidateName: text("candidate_name"),
+    candidateSessionHash: text("candidate_session_hash"),
+    ydoc: bytea("ydoc"),
+    createdAt: time("created_at").notNull().defaultNow(),
+    startedAt: time("started_at"),
+    endedAt: time("ended_at"),
+  },
+  (room) => [index("rooms_interviewer").on(room.interviewerId)],
+);
+
+export const runs = pgTable(
+  "runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+    requestedBy: requester("requested_by").notNull(),
+    language: language("language").notNull(),
+    code: text("code").notNull(),
+    status: runStatus("status").notNull().default("queued"),
+    result: jsonb("result").$type<RunResult>(),
+    createdAt: time("created_at").notNull().defaultNow(),
+    finishedAt: time("finished_at"),
+  },
+  (run) => [
+    index("runs_room_created").on(run.roomId, run.createdAt),
+    // The database itself refuses a second active run, even if two requests arrive together.
+    uniqueIndex("runs_one_active_per_room")
+      .on(run.roomId)
+      .where(sql`${run.status} in ('queued', 'running')`),
+  ],
+);

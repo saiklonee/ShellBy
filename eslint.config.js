@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/", "**/.next/", "**/dist/", "apps/worker/images/"] },
+  { ignores: ["**/node_modules/", "**/.next/", "**/dist/", "apps/worker/images/", "packages/db/test/solutions/"] },
   js.configs.recommended,
   tseslint.configs.recommended,
 );

@@ -1,0 +1,27 @@
+# Local development only. Production has its own file and real passwords.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shellby
+      POSTGRES_PASSWORD: shellby
+      POSTGRES_DB: shellby
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "shellby"]
+      interval: 2s
+      retries: 30
+  redis:
+    image: redis:8-alpine
+    # noeviction: Redis must refuse new data when full, never quietly drop a waiting run.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+volumes:
+  postgres:
+  redis:
