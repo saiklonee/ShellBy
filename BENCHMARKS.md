@@ -36,3 +36,21 @@ Started another worker. Containers left running: 0
 Status: passed, started 2 times
 Time from crash to result: 15.5 s
 ```
+
+## Typing delay while 200 runs wait
+
+`pnpm bench:sync` connects two people to one room and makes 1,000 edits, 25 a second. Meanwhile 200 real
+runs from 200 other rooms go through the queue. It measures from the edit on one side until the other
+side has it.
+
+```
+Date: 2026-12-26
+Machine: AMD Ryzen 5 7235HS, 8 threads, 24 GB memory, Windows_NT 10.0.26300
+Docker: 29.10.2, 8 CPUs, 12 GB memory, runtime runc
+Edits sent: 1000, received: 1000
+Runs waiting: 193 at the start, 83 at the end
+Delay: median 1.6 ms, 95th percentile 2.6 ms, longest 6.1 ms
+```
+
+Everything ran on one laptop, so this is the time Shellby itself adds. It doesn't include internet
+delay or drawing the text on screen. The live servers still have to be measured.

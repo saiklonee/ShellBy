@@ -504,10 +504,10 @@ export function toRunView(run: Run, tests: QuestionTest[], role: Access["role"])
 
 **Files:** Create `scripts/sync-latency.ts`, `.github/workflows/ci.yml`, `README.md`, `docs/decisions.md`. Update `BENCHMARKS.md`.
 
-- [ ] **Step 1:** `pnpm bench:sync` connects two clients, makes 1,000 edits while 200 runs are waiting, and prints median and 95th percentile delay. Target: under 250 ms for 95% of edits. Record the real result, even if it misses.
-- [ ] **Step 2:** Set up GitHub Actions to run type checks, lint, unit tests, container attack tests and Playwright on every push.
-- [ ] **Step 3:** Write the README: what it does, a screenshot, the diagram, how to run it, measured results, known limits and what would come next.
-- [ ] **Step 4:** In `docs/decisions.md`, record why these were chosen and what each costs: own runner, separate server, Yjs, PostgreSQL, results through the queue, and separate hidden containers. Commit.
+- [x] **Step 1:** `pnpm bench:sync` connects two clients, makes 1,000 edits while 200 runs are waiting, and prints median and 95th percentile delay. Target: under 250 ms for 95% of edits. Record the real result, even if it misses.
+- [x] **Step 2:** Set up GitHub Actions to run type checks, lint, unit tests, container attack tests and Playwright on every push.
+- [x] **Step 3:** Write the README: what it does, a screenshot, the diagram, how to run it, measured results, known limits and what would come next.
+- [x] **Step 4:** In `docs/decisions.md`, record why these were chosen and what each costs: own runner, separate server, Yjs, PostgreSQL, results through the queue, and separate hidden containers. Commit.
 
 ### Task 13: Launch
 
